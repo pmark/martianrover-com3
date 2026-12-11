@@ -78,7 +78,7 @@ export const products: Product[] = [
 */
 export const services = [
 	{ slug: 'consultation', name: 'Software consultation' },
-	{ slug: 'ios-app', name: 'An iOS app project' },
+	{ slug: 'mobile-app', name: 'A mobile app project' },
 	{ slug: 'website', name: 'A website or web app project' },
 ];
 
