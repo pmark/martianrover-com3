@@ -41,7 +41,7 @@ export const products: Product[] = [
 		name: 'Choreoloop',
 		kind: 'ios',
 		tagline: 'Loop part of any song in your music library. Made for musicians and dancers.',
-		// TODO: the real App Store link. The old site only had a placeholder.
+		url: 'https://apps.apple.com/us/app/choreoloop/id1487830526',
 		page: '/choreoloop/',
 		icon: '/apps/choreoloop-logo.webp',
 		screenshots: [
@@ -56,11 +56,11 @@ export const products: Product[] = [
 		url: 'https://arcadiamissioncontrol.com',
 	},
 	{
-		slug: 'micronudge',
-		name: 'MicroNudge',
+		slug: 'number-trek',
+		name: 'Number Trek',
 		kind: 'web',
-		tagline: 'AI-powered behavioral insights that gently challenge you to step outside your comfort zone.',
-		url: 'https://micronudge.app',
+		tagline: 'A spoken, picture-first math adventure for ages 5 to 11. No ads, no accounts, no tracking.',
+		url: 'https://numbertrek.com',
 	},
 	{
 		slug: 'tr3k',
@@ -68,13 +68,6 @@ export const products: Product[] = [
 		kind: 'web',
 		tagline: 'Instant AI mind maps.',
 		url: 'https://tr3k.com',
-	},
-	{
-		slug: 'scamwise',
-		name: 'ScamWise',
-		kind: 'web',
-		tagline: 'Coaches you through scam red flags, or gives an instant AI read on a suspicious message.',
-		url: 'https://scamwise.info',
 	},
 	{
 		slug: 'martianrover-com',

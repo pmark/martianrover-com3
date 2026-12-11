@@ -7,7 +7,7 @@ import { products } from '../data/products';
 import Base from '../layouts/Base.astro';
 
 const apps = products.filter((p) => p.kind === 'ios');
-const sites = products.filter((p) => p.kind === 'web' && p.slug !== 'martianrover-com');
+const sites = products.filter((p) => (p.kind === 'web' || p.kind === 'platform') && p.slug !== 'martianrover-com');
 const latest = (await getCollection('releases', ({ data }) => !data.draft))
 	.sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf())
 	.slice(0, 3);
