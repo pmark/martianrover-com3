@@ -21,6 +21,10 @@ Append `#dawn`, `#day`, `#dusk` or `#night` to any URL to freeze the sky at that
 - `src/content/releases/`: one Markdown file per release. Front matter: `title`, `date`, `product` (a slug from `products.ts`), optional `version`, `summary`, `status` (`done` or `working`), `draft`.
 - `src/components/Backdrop.astro`, `src/lib/sol-phase.ts`, the ground in `Footer.astro`: the Martian sky, stars and ground, ported from [mission-control-site](https://github.com/pmark/mission-control-site).
 
+## Deploy
+
+Hosted on Cloudflare Workers Static Assets (`wrangler.jsonc`). `pnpm run deploy` builds and deploys; the preview address is https://martianrover-com.wayoutwest.workers.dev. A tiny Worker (`worker/index.js`) runs only for exact-path `.html` URLs so they return 200 instead of redirecting.
+
 ## Permanent URLs
 
 The App Store links to `/midi-opener/` and `/midi-opener/privacy_policy.html`. Keep both. A small build hook in `astro.config.mjs` writes the privacy policy as a real `.html` file.
