@@ -1,0 +1,20 @@
+---
+import { CONTACT_EMAIL } from '../../consts';
+import Base from '../../layouts/Base.astro';
+---
+
+<Base title="Privacy · MartianRover" description="What martianrover.com collects: nothing beyond what any web server sees.">
+	<div class="wrap">
+		<p class="eyebrow">Privacy</p>
+		<h1>This site’s privacy</h1>
+		<p>
+			martianrover.com has no accounts, no forms, no analytics and no advertising. It sets no cookies. Your theme choice
+			and the sky’s position are kept in your own browser’s storage and never leave it.
+		</p>
+		<p>
+			Like any website, the server that delivers these pages sees your IP address and browser details when you visit.
+		</p>
+		<p>Each app has its own policy: <a href="/midi-opener/privacy_policy.html">MIDI Opener</a>.</p>
+		<p>Questions: <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>.</p>
+	</div>
+</Base>

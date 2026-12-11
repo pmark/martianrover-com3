@@ -1,0 +1,44 @@
+---
+import { getCollection } from 'astro:content';
+import ReleaseRoute from '../../components/ReleaseRoute.astro';
+import { FIELD_NOTES_URL } from '../../consts';
+import { productBySlug } from '../../data/products';
+import Base from '../../layouts/Base.astro';
+
+const releases = (await getCollection('releases', ({ data }) => !data.draft)).sort(
+	(a, b) => b.data.date.valueOf() - a.data.date.valueOf(),
+);
+const productsWithReleases = [...new Set(releases.map((r) => r.data.product))];
+---
+
+<Base title="Releases · MartianRover" description="What changed in each MartianRover product, newest first.">
+	<div class="wrap">
+		<p class="eyebrow">Releases</p>
+		<h1>What changed, <span class="tone">product by product</span></h1>
+		<p class="lede">
+			Short notes on each release of MartianRover’s apps and sites. For Arcadia’s longer build notes, read <a
+				href={FIELD_NOTES_URL}>Field Notes</a
+			>.
+		</p>
+		<p class="feeds"><a href="/releases/rss.xml">Subscribe with RSS</a></p>
+
+		{
+			productsWithReleases.map((slug) => (
+				<section aria-labelledby={`p-${slug}`}>
+					<h2 id={`p-${slug}`}>{productBySlug(slug)?.name ?? slug}</h2>
+					<ReleaseRoute releases={releases.filter((r) => r.data.product === slug)} showProduct={false} />
+				</section>
+			))
+		}
+		{releases.length === 0 && <p>No releases yet.</p>}
+	</div>
+</Base>
+
+<style>
+	.feeds {
+		font-family: var(--font-mono);
+		font-size: 0.75rem;
+		letter-spacing: 0.08em;
+		text-transform: uppercase;
+	}
+</style>

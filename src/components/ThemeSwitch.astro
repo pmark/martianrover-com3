@@ -1,0 +1,51 @@
+---
+/*
+  The light, dark, and auto theme switch: in the footer on every page, and
+  in the chrome of /possible. Auto removes the saved choice, so the
+  prefers-color-scheme media query in global.css decides; Base.astro applies
+  a saved choice before first paint.
+*/
+---
+
+<div class="theme-switch" role="group" aria-label="Color theme">
+	<button type="button" data-scheme="" aria-pressed="true" aria-label="Match system theme" title="Auto">
+		<svg viewBox="0 0 16 16" aria-hidden="true"
+			><circle cx="8" cy="8" r="5.5"></circle><path d="M8 2.5v11a5.5 5.5 0 0 0 0-11z" fill="currentColor" stroke="none"
+			></path></svg
+		>
+	</button>
+	<button type="button" data-scheme="light" aria-pressed="false" aria-label="Light theme" title="Light">
+		<svg viewBox="0 0 16 16" aria-hidden="true"
+			><circle cx="8" cy="8" r="3"></circle><path
+				d="M8 1v2M8 13v2M1 8h2M13 8h2M3 3l1.4 1.4M11.6 11.6 13 13M3 13l1.4-1.4M11.6 4.4 13 3"
+			></path></svg
+		>
+	</button>
+	<button type="button" data-scheme="dark" aria-pressed="false" aria-label="Dark theme" title="Dark">
+		<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M13.5 9.5A5.5 5.5 0 0 1 6.5 2.5a5.5 5.5 0 1 0 7 7z"></path></svg>
+	</button>
+</div>
+
+<script is:inline>
+	(() => {
+		const root = document.documentElement;
+		const buttons = document.querySelectorAll('.theme-switch [data-scheme]');
+		function reflect() {
+			const current = root.dataset.theme ?? '';
+			buttons.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.scheme === current)));
+		}
+		buttons.forEach((b) =>
+			b.addEventListener('click', () => {
+				const scheme = b.dataset.scheme;
+				if (scheme) root.dataset.theme = scheme;
+				else delete root.dataset.theme;
+				try {
+					if (scheme) localStorage.setItem('theme', scheme);
+					else localStorage.removeItem('theme');
+				} catch {}
+				reflect();
+			})
+		);
+		reflect();
+	})();
+</script>

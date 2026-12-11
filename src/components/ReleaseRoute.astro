@@ -1,0 +1,106 @@
+---
+/*
+  Releases drawn as a route of stops (DESIGN.md §5, "Progress"): newest at
+  the top, the latest ringed, earlier ones filled, each stop the status glyph
+  for that release. The words sit beside the shape, never instead of it.
+*/
+import type { CollectionEntry } from 'astro:content';
+import { productBySlug } from '../data/products';
+import StatusGlyph from './StatusGlyph.astro';
+
+interface Props {
+	releases: CollectionEntry<'releases'>[];
+	showProduct?: boolean;
+}
+const { releases, showProduct = true } = Astro.props;
+const fmt = new Intl.DateTimeFormat('en-US', { year: 'numeric', month: 'short', day: 'numeric', timeZone: 'UTC' });
+---
+
+<ol class="route">
+	{
+		releases.map((r, i) => (
+			<li class:list={['stop', { latest: i === 0 }]}>
+				<span class="stop-mark">
+					<StatusGlyph status={r.data.status} size={16} />
+				</span>
+				<div class="stop-body">
+					<p class="stop-meta">
+						<time datetime={r.data.date.toISOString()}>{fmt.format(r.data.date)}</time>
+						{showProduct && <span>{productBySlug(r.data.product)?.name ?? r.data.product}</span>}
+						{r.data.version && <span>v{r.data.version}</span>}
+					</p>
+					<h3>
+						<a href={`/releases/${r.id}/`}>{r.data.title}</a>
+					</h3>
+					<p class="stop-summary">{r.data.summary}</p>
+				</div>
+			</li>
+		))
+	}
+</ol>
+
+<style>
+	.route {
+		list-style: none;
+		margin: 1.5rem 0 0;
+		padding: 0;
+		position: relative;
+	}
+	/* The route itself: one line joining the stops. */
+	.route::before {
+		content: '';
+		position: absolute;
+		left: 11px;
+		top: 0.9rem;
+		bottom: 0.9rem;
+		border-left: 2px solid var(--color-line-subtle);
+	}
+	.stop {
+		position: relative;
+		display: grid;
+		grid-template-columns: 24px 1fr;
+		gap: var(--space-gap-related);
+		padding-bottom: var(--space-gap-group);
+	}
+	.stop:last-child {
+		padding-bottom: 0;
+	}
+	.stop-mark {
+		display: grid;
+		place-items: center;
+		width: 24px;
+		height: 24px;
+		margin-top: 0.1rem;
+		border-radius: 50%;
+		background: var(--color-surface-raised);
+	}
+	.latest .stop-mark {
+		box-shadow: 0 0 0 2px var(--color-brand-accent);
+	}
+	.stop-meta {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0 0.9rem;
+		margin: 0 0 0.2rem;
+		font-family: var(--font-mono);
+		font-size: 0.6875rem;
+		letter-spacing: 0.08em;
+		text-transform: uppercase;
+		color: var(--color-ink-muted);
+	}
+	h3 {
+		margin: 0 0 0.25rem;
+		font-size: 1.125rem;
+	}
+	h3 a {
+		text-decoration: none;
+	}
+	h3 a:hover {
+		text-decoration: underline;
+	}
+	.stop-summary {
+		margin: 0;
+		font-size: 0.9375rem;
+		color: var(--color-ink-secondary);
+	}
+</style>

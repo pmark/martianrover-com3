@@ -1,0 +1,30 @@
+---
+/* App Store Connect links to this exact URL. Keep it. */
+import policy from '../../fragments/midi-opener-privacy.html?raw';
+import Base from '../../layouts/Base.astro';
+---
+
+<Base title="MIDI Opener Privacy Policy · MartianRover" description="What the MIDI Opener app collects and how it is used.">
+	<article class="wrap">
+		<p class="eyebrow"><a href="/midi-opener/">MIDI Opener</a></p>
+		<h1>MIDI Opener Privacy Policy</h1>
+		<p class="effective">Effective December 11, 2026</p>
+		<div class="post-body" set:html={policy} />
+	</article>
+</Base>
+
+<style>
+	.eyebrow a {
+		text-decoration: none;
+	}
+	.effective {
+		font-family: var(--font-mono);
+		font-size: 0.75rem;
+		letter-spacing: 0.08em;
+		text-transform: uppercase;
+		color: var(--color-ink-secondary);
+	}
+	.post-body :global(h2) {
+		margin-top: 2rem;
+	}
+</style>

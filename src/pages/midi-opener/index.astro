@@ -1,0 +1,42 @@
+---
+/* The App Store links here for support. Keep this URL. */
+import { getCollection } from 'astro:content';
+import AppFeature from '../../components/AppFeature.astro';
+import ReleaseRoute from '../../components/ReleaseRoute.astro';
+import { CONTACT_EMAIL } from '../../consts';
+import { productBySlug } from '../../data/products';
+import Base from '../../layouts/Base.astro';
+
+const app = productBySlug('midi-opener')!;
+const releases = (await getCollection('releases', ({ data }) => !data.draft && data.product === app.slug))
+	.sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf())
+	.slice(0, 3);
+---
+
+<Base title="MIDI Opener · MartianRover" description={app.tagline}>
+	<div class="wrap">
+		<p class="eyebrow"><a href="/#apps">MartianRover apps</a></p>
+		<AppFeature app={app} heading="h2" showPageLink={false} />
+
+		<section aria-labelledby="support">
+			<h2 id="support">Support</h2>
+			<p>Questions, feedback or problems? Email <a href={`mailto:${CONTACT_EMAIL}?subject=MIDI%20Opener`}>{CONTACT_EMAIL}</a>.</p>
+			<p><a href="/midi-opener/privacy_policy.html">Privacy policy</a></p>
+		</section>
+
+		{
+			releases.length > 0 && (
+				<section aria-labelledby="recent">
+					<h2 id="recent">Recent releases</h2>
+					<ReleaseRoute releases={releases} showProduct={false} />
+				</section>
+			)
+		}
+	</div>
+</Base>
+
+<style>
+	.eyebrow a {
+		text-decoration: none;
+	}
+</style>

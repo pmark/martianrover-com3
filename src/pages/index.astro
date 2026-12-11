@@ -1,0 +1,115 @@
+---
+import { getCollection } from 'astro:content';
+import AppFeature from '../components/AppFeature.astro';
+import ReleaseRoute from '../components/ReleaseRoute.astro';
+import { CONTACT_EMAIL, FIELD_NOTES_URL, MISSION_CONTROL_URL, SITE_DESCRIPTION } from '../consts';
+import { products } from '../data/products';
+import Base from '../layouts/Base.astro';
+
+const apps = products.filter((p) => p.kind === 'ios');
+const sites = products.filter((p) => p.kind === 'web' && p.slug !== 'martianrover-com');
+const latest = (await getCollection('releases', ({ data }) => !data.draft))
+	.sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf())
+	.slice(0, 3);
+---
+
+<Base title="MartianRover · iOS apps, websites and Arcadia" description={SITE_DESCRIPTION} panels>
+	<div class="surfaces">
+		<section class="surface glass hero" aria-labelledby="hero-title">
+			<p class="eyebrow">MartianRover · software studio</p>
+			<h1 id="hero-title">iOS apps, websites and <span class="tone">Arcadia</span>, from one small studio.</h1>
+			<p class="lede">
+				MartianRover designs and builds its own products, and helps teams plan and ship theirs, from a native
+				iPhone app to a web platform.
+			</p>
+			<div class="btn-row">
+				<a class="btn" href="#apps">See what we make</a>
+				<a class="btn btn-secondary" href="#contact">Start a project</a>
+			</div>
+		</section>
+
+		<section class="surface glass" id="apps" aria-labelledby="apps-title">
+			<p class="eyebrow">iOS apps</p>
+			<h2 id="apps-title">Made for practice</h2>
+			<p class="lede prose">Two apps for musicians and dancers, for iPhone and iPad.</p>
+			{apps.map((app) => <AppFeature app={app} />)}
+		</section>
+
+		<section class="surface glass" id="web" aria-labelledby="web-title">
+			<p class="eyebrow">On the web</p>
+			<h2 id="web-title">Sites we’ve launched</h2>
+			<div class="ideas ideas-2">
+				{
+					sites.map((site) => (
+						<div class="idea">
+							<h3>
+								<a href={site.url}>{site.name}</a>
+							</h3>
+							<p>{site.tagline}</p>
+						</div>
+					))
+				}
+			</div>
+		</section>
+
+		<section class="surface glass" id="arcadia" aria-labelledby="arcadia-title">
+			<p class="eyebrow">Our platform</p>
+			<h2 id="arcadia-title">Arcadia <span class="tone">Mission Control</span></h2>
+			<p class="lede prose">
+				Running Claude Code, Codex or OpenCode on real projects? Arcadia decides what they build next, stops for
+				your approval, and checks the work.
+			</p>
+			<div class="btn-row">
+				<a class="btn" href={MISSION_CONTROL_URL}>Visit Mission Control</a>
+				<a class="btn btn-secondary" href={FIELD_NOTES_URL}>Read Field Notes</a>
+			</div>
+			<p class="btn-note">Field Notes is Arcadia’s build log: what shipped, what broke, what is next.</p>
+		</section>
+
+		{
+			latest.length > 0 && (
+				<section class="surface glass" id="releases" aria-labelledby="releases-title">
+					<p class="eyebrow">Releases</p>
+					<h2 id="releases-title">What changed lately</h2>
+					<ReleaseRoute releases={latest} />
+					<div class="btn-row">
+						<a class="btn btn-secondary" href="/releases/">All releases</a>
+						<a class="btn btn-secondary" href="/releases/rss.xml">RSS feed</a>
+					</div>
+				</section>
+			)
+		}
+
+		<section class="surface glass" id="contact" aria-labelledby="contact-title">
+			<p class="eyebrow">Work with us</p>
+			<h2 id="contact-title">Have a project in mind?</h2>
+			<div class="ideas ideas-2">
+				<div class="idea">
+					<h3>Software consultation</h3>
+					<p>Refine the idea, plan the work, and choose the right stack before anything is built.</p>
+				</div>
+				<div class="idea">
+					<h3>iOS apps</h3>
+					<p>Native apps for iPhone and iPad, built to feel fast and simple.</p>
+				</div>
+				<div class="idea">
+					<h3>Websites and web apps</h3>
+					<p>Responsive sites and platforms, from a launch page to a working product.</p>
+				</div>
+			</div>
+			<div class="btn-row">
+				<a class="btn" href={`mailto:${CONTACT_EMAIL}?subject=A%20project%20for%20MartianRover`}>Email {CONTACT_EMAIL}</a>
+			</div>
+		</section>
+	</div>
+</Base>
+
+<style>
+	.hero h1 {
+		font-size: clamp(2.1rem, 7vw, 3.6rem);
+		max-width: 18ch;
+	}
+	.hero .lede {
+		max-width: 36rem;
+	}
+</style>

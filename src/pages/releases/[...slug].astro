@@ -1,0 +1,62 @@
+---
+import { getCollection, render, type CollectionEntry } from 'astro:content';
+import StatusGlyph from '../../components/StatusGlyph.astro';
+import { productBySlug } from '../../data/products';
+import Base from '../../layouts/Base.astro';
+
+export async function getStaticPaths() {
+	const releases = await getCollection('releases', ({ data }) => !data.draft);
+	return releases.map((release) => ({ params: { slug: release.id }, props: { release } }));
+}
+
+const { release } = Astro.props as { release: CollectionEntry<'releases'> };
+const { Content } = await render(release);
+const product = productBySlug(release.data.product);
+const fmt = new Intl.DateTimeFormat('en-US', { dateStyle: 'long', timeZone: 'UTC' });
+---
+
+<Base
+	title={`${release.data.title} · MartianRover releases`}
+	description={release.data.summary}
+	article={{ published: release.data.date }}
+>
+	<article class="wrap release">
+		<p class="eyebrow">
+			<a href="/releases/">Releases</a> · {product?.name ?? release.data.product}
+			{release.data.version && <> · v{release.data.version}</>}
+		</p>
+		<h1>{release.data.title}</h1>
+		<p class="meta">
+			<StatusGlyph status={release.data.status} />
+			<span>{release.data.status === 'done' ? 'Shipped' : 'In progress'}</span>
+			<time datetime={release.data.date.toISOString()}>{fmt.format(release.data.date)}</time>
+		</p>
+		<p class="lede">{release.data.summary}</p>
+		<div class="post-body">
+			<Content />
+		</div>
+	</article>
+</Base>
+
+<style>
+	.eyebrow a {
+		text-decoration: none;
+	}
+	.meta {
+		display: flex;
+		align-items: center;
+		gap: 0.5rem;
+		font-family: var(--font-mono);
+		font-size: 0.75rem;
+		letter-spacing: 0.08em;
+		text-transform: uppercase;
+		color: var(--color-ink-secondary);
+	}
+	.meta time::before {
+		content: '·';
+		margin-right: 0.5rem;
+	}
+	.post-body :global(h2) {
+		margin-top: 2rem;
+	}
+</style>

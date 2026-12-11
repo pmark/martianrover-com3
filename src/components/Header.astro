@@ -1,0 +1,153 @@
+---
+import { FIELD_NOTES_URL, SITE_TITLE } from '../consts';
+import RoverMark from './RoverMark.astro';
+
+const path = Astro.url.pathname.replace(/\/+$/, '') || '/';
+const links = [
+	{ href: '/#apps', label: 'Apps' },
+	{ href: '/#web', label: 'Web' },
+	{ href: '/#arcadia', label: 'Arcadia' },
+	{ href: '/releases/', label: 'Releases' },
+	{ href: FIELD_NOTES_URL, label: 'Field Notes', external: true },
+];
+const current = (href: string) => {
+	if (href.includes('#') || href.startsWith('http')) return undefined;
+	const section = href.replace(/\/+$/, '');
+	if (path === section) return 'page';
+	return path.startsWith(`${section}/`) ? 'true' : undefined;
+};
+---
+
+<header class="site-header">
+	<div class="bar-inner">
+		<a class="brand" href="/" aria-label={`${SITE_TITLE} home`}>
+			<RoverMark size={30} />
+			<span><span class="tone">Martian</span>Rover</span>
+		</a>
+		<nav aria-label="Primary">
+			<ul class="nav-links">
+				{
+					links.map((link) => (
+						<li>
+							<a href={link.href} aria-current={current(link.href)} rel={link.external ? 'noopener' : undefined}>
+								{link.label}
+								{link.external && <span class="ext" aria-hidden="true">↗</span>}
+								{link.external && <span class="sr-only"> (Arcadia’s build log, another site)</span>}
+							</a>
+						</li>
+					))
+				}
+			</ul>
+		</nav>
+		<a class="header-cta" href="/#contact">Talk to us</a>
+	</div>
+</header>
+
+<style>
+	.site-header {
+		position: sticky;
+		top: 0;
+		z-index: 30;
+		padding-top: env(safe-area-inset-top, 0px);
+		background: var(--color-surface-raised);
+		border-bottom: 1px solid var(--color-line-subtle);
+		-webkit-backdrop-filter: blur(16px);
+		backdrop-filter: blur(16px);
+	}
+	.bar-inner {
+		display: flex;
+		align-items: center;
+		gap: var(--space-gap-group);
+		min-height: 4.5rem;
+		width: min(72rem, 100% - 2 * clamp(1rem, 4vw, 2.5rem));
+		margin-inline: auto;
+	}
+	.brand {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.5rem;
+		min-height: var(--size-target-min);
+		font-family: var(--font-display);
+		font-size: 1.25rem;
+		font-weight: 700;
+		letter-spacing: -0.025em;
+		text-decoration: none;
+		color: var(--color-ink-primary);
+	}
+	nav {
+		flex: 1;
+		min-width: 0;
+		overflow-x: auto;
+		scrollbar-width: none;
+	}
+	.nav-links {
+		display: flex;
+		gap: var(--space-gap-tight);
+		list-style: none;
+		margin: 0;
+		padding: 0;
+	}
+	.nav-links a {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.2em;
+		min-height: var(--size-target-min);
+		padding-inline: 0.7rem;
+		border-radius: var(--radius-control);
+		font-family: var(--font-display);
+		font-size: 0.9375rem;
+		font-weight: 600;
+		white-space: nowrap;
+		text-decoration: none;
+		color: var(--color-ink-secondary);
+		transition: background-color var(--motion-duration-quick) var(--motion-ease-standard);
+	}
+	.nav-links a:hover {
+		color: var(--color-ink-primary);
+		background: var(--color-surface-sunken);
+	}
+	.nav-links a[aria-current] {
+		color: var(--color-brand-accent-text);
+		background: var(--color-brand-accent-soft);
+	}
+	.ext {
+		font-size: 0.8em;
+		opacity: 0.7;
+	}
+	.header-cta {
+		display: inline-flex;
+		align-items: center;
+		min-height: var(--size-target-min);
+		padding-inline: 1rem;
+		border-radius: var(--radius-round);
+		background: var(--color-brand-accent);
+		color: var(--color-brand-accent-ink);
+		font-family: var(--font-display);
+		font-size: 0.9375rem;
+		font-weight: 700;
+		text-decoration: none;
+		white-space: nowrap;
+	}
+	.header-cta:hover {
+		color: var(--color-brand-accent-ink);
+		filter: brightness(1.08);
+	}
+
+	/* Phones: brand and the call to action on one row, the links scroll
+	   sideways on a second, so every link stays one tap away. */
+	@media (max-width: 44rem) {
+		.bar-inner {
+			flex-wrap: wrap;
+			gap: 0 var(--space-gap-related);
+			padding-block: 0.25rem;
+		}
+		.brand {
+			flex: 1;
+		}
+		nav {
+			order: 3;
+			flex-basis: 100%;
+			margin-inline: -0.7rem;
+		}
+	}
+</style>

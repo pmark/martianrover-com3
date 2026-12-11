@@ -1,0 +1,121 @@
+/*
+  The only place raw values live (DESIGN.md §1). Components use these
+  semantic names and nothing else. Light is the base; dark overrides only
+  colours, once for the system preference (unless the visitor chose Light)
+  and once for an explicit Dark choice. Values come from the Mars Mission
+  Control theme (mission-control-site @ fd845e7) under Arcadia's role names.
+*/
+
+:root {
+	--color-surface-canvas: #fbfaf8;
+	--color-surface-card: rgb(255 255 255 / 0.6);
+	--color-surface-sunken: rgb(23 19 15 / 0.045);
+	--color-ink-primary: #17130f;
+	--color-ink-secondary: #4a423b;
+	--color-ink-muted: #5c534b;
+	--color-line-subtle: rgb(23 19 15 / 0.12);
+	--color-brand-accent: #c43f16;
+	--color-brand-accent-ink: #ffffff;
+	--color-brand-accent-soft: rgb(196 63 22 / 0.08);
+	--color-brand-accent-text: #9c3210;
+	--color-line-focus: #1a55a0;
+
+	--color-status-done: #1f9d5a;
+	--color-status-attention: #b5750a;
+	--color-status-working: #2f7fd8;
+	--color-status-waiting: #8a8178;
+
+	--color-surface-panel: rgb(251 249 246 / 0.8);
+	--color-surface-raised: rgb(252 251 249 / 0.94);
+	--color-surface-bubble: rgb(232 241 252 / 0.9);
+	--color-line-bubble: rgb(26 85 160 / 0.28);
+	--color-line-bubble-glow: rgb(47 127 216 / 0.35);
+
+	/* Stand-ins for where an artifact really lives (a device bezel). The same
+	   in both schemes, and used only behind artifacts. */
+	--color-preview-dark: #121214;
+
+	--font-text: 'Public Sans', ui-sans-serif, system-ui, sans-serif;
+	--font-display: 'Instrument Sans', 'Helvetica Neue', Arial, sans-serif;
+	--font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+	--size-measure: 34rem;
+	--size-target-min: 44px;
+	--size-icon-tile: 60px;
+
+	--space-gutter: 1.25rem;
+	--space-gap-tight: 0.25rem;
+	--space-gap-related: 0.75rem;
+	--space-gap-group: 1.5rem;
+	--space-gap-section: clamp(4rem, 14vw, 10rem);
+
+	--radius-control: 10px;
+	--radius-card: 20px;
+	--radius-icon: 22.5%;
+	--radius-round: 999px;
+
+	--motion-duration-instant: 80ms;
+	--motion-duration-quick: 160ms;
+	--motion-duration-settle: 320ms;
+	--motion-ease-standard: cubic-bezier(0.2, 0, 0, 1);
+
+	color-scheme: light;
+}
+
+@media (prefers-color-scheme: dark) {
+	:root:not([data-theme='light']) {
+		--color-surface-canvas: #0c0f1d;
+		--color-surface-card: rgb(255 255 255 / 0.05);
+		--color-surface-sunken: rgb(0 0 0 / 0.25);
+		--color-ink-primary: #f4efe9;
+		--color-ink-secondary: #c9c0b7;
+		--color-ink-muted: #b0a79d;
+		--color-line-subtle: rgb(244 239 233 / 0.12);
+		--color-brand-accent: #ff6a33;
+		--color-brand-accent-ink: #1a0a04;
+		--color-brand-accent-soft: rgb(255 106 51 / 0.12);
+		--color-brand-accent-text: #ff7a47;
+		--color-line-focus: #7cc0ff;
+
+		--color-status-done: #4fd08a;
+		--color-status-attention: #ffb13d;
+		--color-status-working: #6cb8ff;
+		--color-status-waiting: #948a80;
+
+		--color-surface-panel: rgb(12 11 15 / 0.82);
+		--color-surface-raised: rgb(16 15 19 / 0.92);
+		--color-surface-bubble: rgb(124 192 255 / 0.09);
+		--color-line-bubble: rgb(124 192 255 / 0.34);
+		--color-line-bubble-glow: rgb(108 184 255 / 0.4);
+
+		color-scheme: dark;
+	}
+}
+
+:root[data-theme='dark'] {
+	--color-surface-canvas: #0c0f1d;
+	--color-surface-card: rgb(255 255 255 / 0.05);
+	--color-surface-sunken: rgb(0 0 0 / 0.25);
+	--color-ink-primary: #f4efe9;
+	--color-ink-secondary: #c9c0b7;
+	--color-ink-muted: #b0a79d;
+	--color-line-subtle: rgb(244 239 233 / 0.12);
+	--color-brand-accent: #ff6a33;
+	--color-brand-accent-ink: #1a0a04;
+	--color-brand-accent-soft: rgb(255 106 51 / 0.12);
+	--color-brand-accent-text: #ff7a47;
+	--color-line-focus: #7cc0ff;
+
+	--color-status-done: #4fd08a;
+	--color-status-attention: #ffb13d;
+	--color-status-working: #6cb8ff;
+	--color-status-waiting: #948a80;
+
+	--color-surface-panel: rgb(12 11 15 / 0.82);
+	--color-surface-raised: rgb(16 15 19 / 0.92);
+	--color-surface-bubble: rgb(124 192 255 / 0.09);
+	--color-line-bubble: rgb(124 192 255 / 0.34);
+	--color-line-bubble-glow: rgb(108 184 255 / 0.4);
+
+	color-scheme: dark;
+}
+

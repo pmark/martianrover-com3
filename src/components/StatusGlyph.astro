@@ -1,0 +1,69 @@
+---
+/*
+  Arcadia's status vocabulary, cut to what this site needs (DESIGN.md §3):
+  done is a filled circle, working a ring with an arc, waiting a ring with a
+  gap. Shape and colour together, never colour alone, and the word is always
+  in the accessible name.
+*/
+export type Status = 'done' | 'working' | 'waiting';
+interface Props {
+	status: Status;
+	label?: string;
+	size?: number;
+}
+const words: Record<Status, string> = { done: 'Shipped', working: 'In progress', waiting: 'Planned' };
+const { status, label = words[status], size = 14 } = Astro.props;
+---
+
+<svg class:list={['status-glyph', `status-${status}`]} width={size} height={size} viewBox="0 0 16 16" role="img" aria-label={label}>
+	{status === 'done' && <circle cx="8" cy="8" r="6" />}
+	{
+		status === 'working' && (
+			<>
+				<circle cx="8" cy="8" r="5.5" class="track" />
+				<path d="M8 2.5a5.5 5.5 0 0 1 5.5 5.5" class="arc" />
+			</>
+		)
+	}
+	{status === 'waiting' && <path d="M13.2 10.3A5.5 5.5 0 1 1 10.3 2.8" class="track solid" />}
+</svg>
+
+<style>
+	.status-glyph {
+		flex: none;
+		vertical-align: -0.15em;
+	}
+	.status-done circle {
+		fill: var(--color-status-done);
+	}
+	.status-working {
+		color: var(--color-status-working);
+	}
+	.status-waiting {
+		color: var(--color-status-waiting);
+	}
+	.track,
+	.arc {
+		fill: none;
+		stroke: currentColor;
+		stroke-width: 2;
+		stroke-linecap: round;
+	}
+	.status-working .track {
+		opacity: 0.3;
+	}
+	.status-working .arc {
+		transform-origin: 8px 8px;
+		animation: turn 2.4s linear infinite;
+	}
+	@keyframes turn {
+		to {
+			transform: rotate(360deg);
+		}
+	}
+	@media (prefers-reduced-motion: reduce) {
+		.status-working .arc {
+			animation: none;
+		}
+	}
+</style>

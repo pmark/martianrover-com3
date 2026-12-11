@@ -1,0 +1,41 @@
+---
+import AppFeature from '../../components/AppFeature.astro';
+import { CONTACT_EMAIL } from '../../consts';
+import { productBySlug } from '../../data/products';
+import Base from '../../layouts/Base.astro';
+
+const app = productBySlug('choreoloop')!;
+---
+
+<Base title="Choreoloop · MartianRover" description={app.tagline}>
+	<div class="wrap">
+		<p class="eyebrow"><a href="/#apps">MartianRover apps</a></p>
+		<AppFeature app={app} heading="h2" showPageLink={false} />
+
+		<section aria-labelledby="how">
+			<h2 id="how">How it works</h2>
+			<p>
+				For dance practice, repeat your steps without pausing to find the beat again. For instrument practice, replay a
+				section of a song over and over.
+			</p>
+			<ol>
+				<li>Pick a song and play it.</li>
+				<li>Tap the white triangle to start the clip at the playhead.</li>
+				<li>Tap the black triangle to end the clip at the playhead.</li>
+				<li>Use the + and − nudge buttons to move either end by a tenth of a second.</li>
+			</ol>
+			<p>You can also drag the clip’s ends, and tap either end to turn looping on or off. Every change saves automatically.</p>
+		</section>
+
+		<section aria-labelledby="support">
+			<h2 id="support">Support</h2>
+			<p>Questions, feedback or problems? Email <a href={`mailto:${CONTACT_EMAIL}?subject=Choreoloop`}>{CONTACT_EMAIL}</a>.</p>
+		</section>
+	</div>
+</Base>
+
+<style>
+	.eyebrow a {
+		text-decoration: none;
+	}
+</style>

@@ -1,0 +1,89 @@
+---
+/*
+  One app, shown rather than described: its real icon at home-screen size,
+  its real screenshot in a tablet frame, and the way to get it.
+*/
+import type { Product } from '../data/products';
+
+interface Props {
+	app: Product;
+	heading?: 'h2' | 'h3';
+	showPageLink?: boolean;
+}
+const { app, heading: H = 'h3', showPageLink = true } = Astro.props;
+const shot = app.screenshots?.[0];
+---
+
+<article class="app-feature">
+	<div class="app-copy">
+		<div class="app-title">
+			{app.icon && <img class="app-icon" src={app.icon} alt="" width="60" height="60" loading="lazy" />}
+			<H>{app.name}</H>
+		</div>
+		<p>{app.tagline}</p>
+		<div class="btn-row">
+			{app.url && <a class="btn" href={app.url}>Get it on the App Store</a>}
+			{!app.url && <p class="btn-note">App Store link coming soon.</p>}
+			{showPageLink && app.page && <a class="btn btn-secondary" href={app.page}>{app.privacy ? 'Support and privacy' : 'Support'}</a>}
+		</div>
+	</div>
+	{
+		shot && (
+			<figure class="tablet">
+				<img src={shot.src} alt={shot.alt} width="1286" height="800" loading="lazy" />
+			</figure>
+		)
+	}
+</article>
+
+<style>
+	.app-feature {
+		display: grid;
+		gap: var(--space-gap-group);
+		align-items: center;
+		padding-block: var(--space-gap-group);
+		border-top: 1px solid var(--color-line-subtle);
+	}
+	.app-feature:first-of-type {
+		border-top: 0;
+	}
+	@media (min-width: 56rem) {
+		.app-feature {
+			grid-template-columns: 5fr 7fr;
+			gap: 3rem;
+		}
+	}
+	.app-title {
+		display: flex;
+		align-items: center;
+		gap: var(--space-gap-related);
+		margin-bottom: 0.75rem;
+	}
+	.app-title :is(h2, h3) {
+		margin: 0;
+		font-size: clamp(1.35rem, 4vw, 1.75rem);
+	}
+	.app-icon {
+		width: var(--size-icon-tile);
+		height: var(--size-icon-tile);
+		border-radius: var(--radius-icon);
+		box-shadow: 0 0 0 1px var(--color-line-subtle);
+	}
+	.app-copy > p {
+		color: var(--color-ink-secondary);
+	}
+	/* A plain device bezel, so the screenshot reads as the real screen it is. */
+	.tablet {
+		margin: 0;
+		padding: clamp(6px, 1.4vw, 14px);
+		border-radius: calc(var(--radius-card) + 4px);
+		background: var(--color-preview-dark);
+		box-shadow: 0 0 0 1px var(--color-line-subtle);
+	}
+	.tablet img {
+		display: block;
+		width: 100%;
+		height: auto;
+		border-radius: var(--radius-control);
+	}
+</style>
