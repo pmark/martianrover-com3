@@ -23,7 +23,7 @@ Append `#dawn`, `#day`, `#dusk` or `#night` to any URL to freeze the sky at that
 
 ## Deploy
 
-Hosted on Cloudflare Workers Static Assets (`wrangler.jsonc`). `pnpm run deploy` builds and deploys; the preview address is https://martianrover-com.wayoutwest.workers.dev. A tiny Worker (`worker/index.js`) runs only for exact-path `.html` URLs so they return 200 instead of redirecting.
+Hosted on Cloudflare Workers Static Assets (`wrangler.jsonc`). `pnpm run deploy` builds and deploys; the preview address is https://martianrover-com.wayoutwest.workers.dev. A small Worker (`worker/index.ts`) runs only for `/api/*` and exact-path `.html` URLs. `POST /api/contact` stores each contact-form message in the `martianrover-contact` D1 database (`migrations/`) and emails it through Cloudflare Email Routing to the `CONTACT_TO` secret, which must be a verified Email Routing destination. For local dev put `CONTACT_TO=…` in `.dev.vars` and run `npx wrangler d1 migrations apply martianrover-contact --local`.
 
 ## Permanent URLs
 

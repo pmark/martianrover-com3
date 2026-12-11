@@ -25,15 +25,15 @@ export const products: Product[] = [
 		slug: 'midi-opener',
 		name: 'MIDI Opener',
 		kind: 'ios',
-		tagline: 'A free, ad-free MIDI player for practice on iPhone and iPad.',
+		tagline: 'Play, practice and export MIDI files on iPhone and iPad. Free and ad-free.',
 		url: 'https://apps.apple.com/app/id1029373282',
 		page: '/midi-opener/',
 		privacy: '/midi-opener/privacy_policy.html',
 		icon: '/apps/midi-opener-logo.webp',
 		screenshots: [
 			{ src: '/apps/midi-opener-screenshot1.jpg', alt: 'MIDI Opener playing a song, with the instrument picker open over the track lanes.' },
-			{ src: '/apps/midi-opener-screenshot2.jpg', alt: 'MIDI Opener showing a song’s tracks.' },
-			{ src: '/apps/midi-opener-screenshot3.jpg', alt: 'MIDI Opener playback controls.' },
+			{ src: '/apps/midi-opener-screenshot2.jpg', alt: 'MIDI Opener’s retro 3D visualizer, with each track’s notes streaming toward a neon horizon.' },
+			{ src: '/apps/midi-opener-screenshot3.jpg', alt: 'MIDI Opener showing synchronized lyrics, with the tempo picker open at 120 BPM and speed presets from 0.5x to 2x.' },
 		],
 	},
 	{
@@ -63,19 +63,29 @@ export const products: Product[] = [
 		url: 'https://numbertrek.com',
 	},
 	{
-		slug: 'tr3k',
-		name: 'Tr3k',
-		kind: 'web',
-		tagline: 'Instant AI mind maps.',
-		url: 'https://tr3k.com',
-	},
-	{
 		slug: 'martianrover-com',
 		name: 'martianrover.com',
 		kind: 'web',
 		tagline: 'This site.',
 		url: '/',
 	},
+];
+
+/*
+  What someone can write to us about: every product and every service.
+  The contact form offers these as topics, and app pages link to the form
+  with their own slug preselected (/contact/?topic=midi-opener).
+*/
+export const services = [
+	{ slug: 'consultation', name: 'Software consultation' },
+	{ slug: 'ios-app', name: 'An iOS app project' },
+	{ slug: 'website', name: 'A website or web app project' },
+];
+
+export const contactTopics: { slug: string; name: string; group: 'Products' | 'Services' | 'Other' }[] = [
+	...products.filter((p) => p.slug !== 'martianrover-com').map((p) => ({ slug: p.slug, name: p.name, group: 'Products' as const })),
+	...services.map((s) => ({ ...s, group: 'Services' as const })),
+	{ slug: 'other', name: 'Something else', group: 'Other' },
 ];
 
 export const productBySlug = (slug: string) => products.find((p) => p.slug === slug);

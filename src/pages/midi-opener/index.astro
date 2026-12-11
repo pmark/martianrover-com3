@@ -1,42 +1,130 @@
 ---
-/* The App Store links here for support. Keep this URL. */
-import { getCollection } from 'astro:content';
-import AppFeature from '../../components/AppFeature.astro';
-import ReleaseRoute from '../../components/ReleaseRoute.astro';
-import { CONTACT_EMAIL } from '../../consts';
+/* The App Store links here for support. Keep this URL. Facts on this page
+   come from the App Store listing and release notes; keep them in step. */
+import AppPage from '../../components/AppPage.astro';
 import { productBySlug } from '../../data/products';
-import Base from '../../layouts/Base.astro';
 
 const app = productBySlug('midi-opener')!;
-const releases = (await getCollection('releases', ({ data }) => !data.draft && data.product === app.slug))
-	.sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf())
-	.slice(0, 3);
 ---
 
-<Base title="MIDI Opener · MartianRover" description={app.tagline}>
-	<div class="wrap">
-		<p class="eyebrow"><a href="/#apps">MartianRover apps</a></p>
-		<AppFeature app={app} heading="h2" showPageLink={false} />
+<AppPage
+	app={app}
+	title="MIDI Opener: MIDI file player for iPhone and iPad · practice, loop and export"
+	description="Open any MIDI file on iPhone or iPad. Slow it down, change the key, loop a passage, solo a part, swap instruments, send it to your keyboard, and export MP3 or MIDI. Free and ad-free."
+	category="MusicApplication"
+	features={[
+		'Plays standard MIDI files (.mid, .midi)',
+		'Real-time tempo and key transposition',
+		'A–B looping and per-track mute, solo and volume',
+		'All 128 General MIDI instruments, plus SoundFont (.sf2) and DLS soundbanks',
+		'Export MP3, M4A, WAV or edited MIDI',
+		'MIDI Out over USB, Bluetooth or Wi-Fi',
+		'Synchronized lyrics with word highlighting',
+		'Playlists, queue and Snapshots of your practice setups',
+	]}
+>
+	<section aria-labelledby="why">
+		<h2 id="why">Practice the hard part, not the whole song</h2>
+		<p class="lede">
+			MIDI Opener is a fast, focused MIDI player for musicians who want control without the complexity of a DAW. Open a
+			song, find the passage you keep missing, and make it work for you.
+		</p>
+		<div class="feature-list">
+			<div>
+				<h3>Slow it down, speed it up</h3>
+				<p>Change the tempo in real time, from half speed to double, without stopping playback.</p>
+			</div>
+			<div>
+				<h3>Play it in your key</h3>
+				<p>Transpose instantly to suit your instrument or your voice.</p>
+			</div>
+			<div>
+				<h3>Loop the tricky bar</h3>
+				<p>Set an A–B loop around any section and repeat it until it’s second nature.</p>
+			</div>
+			<div>
+				<h3>Hear just your part, or leave it out</h3>
+				<p>Mute, solo and set the volume of every track, then play along with the rest of the band.</p>
+			</div>
+			<div>
+				<h3>Pick up where you left off</h3>
+				<p>Snapshots save your whole practice setup, including every track’s instrument and volume, and restore it in one tap.</p>
+			</div>
+			<div>
+				<h3>Sing along</h3>
+				<p>Songs with embedded lyrics show them with real-time word highlighting, made for karaoke and vocal practice.</p>
+			</div>
+		</div>
+	</section>
 
-		<section aria-labelledby="support">
-			<h2 id="support">Support</h2>
-			<p>Questions, feedback or problems? Email <a href={`mailto:${CONTACT_EMAIL}?subject=MIDI%20Opener`}>{CONTACT_EMAIL}</a>.</p>
-			<p><a href="/midi-opener/privacy_policy.html">Privacy policy</a></p>
-		</section>
+	<section aria-labelledby="sound">
+		<h2 id="sound">Make every song sound your way</h2>
+		<div class="feature-list">
+			<div>
+				<h3>Swap any instrument</h3>
+				<p>Choose from all 128 General MIDI sounds for any track, or load your own SoundFont (.sf2) and DLS soundbanks.</p>
+			</div>
+			<div>
+				<h3>Shape the sound</h3>
+				<p>Add reverb, delay, chorus, distortion and EQ. Each song remembers its own effects.</p>
+			</div>
+			<div>
+				<h3>Export what you hear</h3>
+				<p>Save your mix as MP3, M4A or WAV for backing tracks and rehearsals, or export your changes as a new MIDI file.</p>
+			</div>
+			<div>
+				<h3>Play through your gear</h3>
+				<p>
+					Send playback to keyboards, synths, drum machines, Logic Pro, Ableton Live, GarageBand and other CoreMIDI apps
+					over USB, Bluetooth or Wi-Fi.
+				</p>
+			</div>
+		</div>
+	</section>
 
-		{
-			releases.length > 0 && (
-				<section aria-labelledby="recent">
-					<h2 id="recent">Recent releases</h2>
-					<ReleaseRoute releases={releases} showProduct={false} />
-				</section>
-			)
-		}
-	</div>
-</Base>
+	<section aria-labelledby="see">
+		<h2 id="see">See the music</h2>
+		<p>
+			Follow along on a clean note timeline laid out by track, switch between visual themes, or turn on Focus Mode for a
+			full-screen view with ambient visuals, auto-hiding controls and optional lyrics. There’s a retro 3D visualizer too.
+		</p>
+		<p>
+			Bring songs in from Files, AirDrop, Mail and other apps, build playlists and queue them up. With iCloud on, your
+			library stays the same on your iPhone and iPad.
+		</p>
+	</section>
+
+	<section aria-labelledby="plans">
+		<h2 id="plans">Free to start, upgrade when you need more</h2>
+		<div class="feature-list">
+			<div>
+				<h3>Free</h3>
+				<p>
+					The full player: instrument swapping, SoundFonts, lyrics, effects, section looping, themes, Snapshots, playlists
+					and the queue. No ads, ever.
+				</p>
+			</div>
+			<div>
+				<h3>Practice Pack</h3>
+				<p>Real-time tempo and key, per-track mute, solo and volume, and MP3 and MIDI export.</p>
+			</div>
+			<div>
+				<h3>MIDI Out</h3>
+				<p>Route playback to external keyboards, synths, DAWs and studio hardware.</p>
+			</div>
+			<div>
+				<h3>All Access</h3>
+				<p>Every upgrade in one purchase, with a discount if you already own one.</p>
+			</div>
+		</div>
+		<p class="for-whom">Made for pianists, guitarists, singers, producers, music directors and students.</p>
+	</section>
+</AppPage>
 
 <style>
-	.eyebrow a {
-		text-decoration: none;
+	.for-whom {
+		margin-top: 1.75rem;
+		font-family: var(--font-display);
+		font-weight: 600;
 	}
 </style>

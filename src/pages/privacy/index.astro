@@ -3,18 +3,27 @@ import { CONTACT_EMAIL } from '../../consts';
 import Base from '../../layouts/Base.astro';
 ---
 
-<Base title="Privacy · MartianRover" description="What martianrover.com collects: nothing beyond what any web server sees.">
+<Base title="Privacy · MartianRover" description="What martianrover.com collects: only what you send through the contact form.">
 	<div class="wrap">
 		<p class="eyebrow">Privacy</p>
 		<h1>This site’s privacy</h1>
 		<p>
-			martianrover.com has no accounts, no forms, no analytics and no advertising. It sets no cookies. Your theme choice
-			and the sky’s position are kept in your own browser’s storage and never leave it.
+			martianrover.com has no accounts, no analytics and no advertising, and it sets no cookies. Your theme choice and
+			the sky’s position are kept in your own browser’s storage and never leave it.
 		</p>
+		<h2>The contact form</h2>
 		<p>
-			Like any website, the server that delivers these pages sees your IP address and browser details when you visit.
+			When you send the <a href="/contact/">contact form</a>, we receive the topic, your name, your email address and your
+			message. They are stored in our Cloudflare database and emailed to us so we can reply. We use them only to answer
+			you, never for marketing, and we don’t share or sell them. Ask us and we’ll delete them.
 		</p>
+		<h2>Hosting</h2>
+		<p>
+			The site runs on Cloudflare. Like any web host, it sees your IP address and browser details when you visit, and
+			Cloudflare may use them to protect the site from abuse.
+		</p>
+		<h2>The apps</h2>
 		<p>Each app has its own policy: <a href="/midi-opener/privacy_policy.html">MIDI Opener</a>.</p>
-		<p>Questions: <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>.</p>
+		<p>Questions or deletion requests: <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>.</p>
 	</div>
 </Base>

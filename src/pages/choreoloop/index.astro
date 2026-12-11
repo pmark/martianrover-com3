@@ -1,41 +1,65 @@
 ---
-import AppFeature from '../../components/AppFeature.astro';
-import { CONTACT_EMAIL } from '../../consts';
+/* Facts on this page come from the App Store listing; keep them in step. */
+import AppPage from '../../components/AppPage.astro';
 import { productBySlug } from '../../data/products';
-import Base from '../../layouts/Base.astro';
 
 const app = productBySlug('choreoloop')!;
 ---
 
-<Base title="Choreoloop · MartianRover" description={app.tagline}>
-	<div class="wrap">
-		<p class="eyebrow"><a href="/#apps">MartianRover apps</a></p>
-		<AppFeature app={app} heading="h2" showPageLink={false} />
+<AppPage
+	app={app}
+	title="Choreoloop: loop any part of a song for dance and music practice · iPhone and iPad"
+	description="Loop any section of a song in your music library. Repeat a dance phrase without hunting for the beat, or drill a solo until it sticks. Free for iPhone and iPad."
+	category="MusicApplication"
+	features={[
+		'Loops a section of any song in your music library',
+		'One-tap start and end points at the playhead',
+		'Nudge either end by a tenth of a second',
+		'Drag the clip ends to adjust',
+		'Loops save automatically for each song',
+	]}
+>
+	<section aria-labelledby="why">
+		<h2 id="why">Repeat the part you’re working on, seamlessly</h2>
+		<p class="lede">
+			Choreoloop turns any song in your music library into a practice loop. Mark the eight counts or the four bars you
+			need, and they play again and again while you work.
+		</p>
+		<div class="feature-list">
+			<div>
+				<h3>For dancers</h3>
+				<p>Repeat your steps without stopping to scrub back and find the beat. Run the phrase until your body knows it.</p>
+			</div>
+			<div>
+				<h3>For musicians</h3>
+				<p>
+					Loop a passage while you play along, until it’s in your fingers. It’s a great way to improvise a solo over the
+					recording, too.
+				</p>
+			</div>
+		</div>
+	</section>
 
-		<section aria-labelledby="how">
-			<h2 id="how">How it works</h2>
-			<p>
-				For dance practice, repeat your steps without pausing to find the beat again. For instrument practice, replay a
-				section of a song over and over.
-			</p>
-			<ol>
-				<li>Pick a song and play it.</li>
-				<li>Tap the white triangle to start the clip at the playhead.</li>
-				<li>Tap the black triangle to end the clip at the playhead.</li>
-				<li>Use the + and − nudge buttons to move either end by a tenth of a second.</li>
-			</ol>
-			<p>You can also drag the clip’s ends, and tap either end to turn looping on or off. Every change saves automatically.</p>
-		</section>
-
-		<section aria-labelledby="support">
-			<h2 id="support">Support</h2>
-			<p>Questions, feedback or problems? Email <a href={`mailto:${CONTACT_EMAIL}?subject=Choreoloop`}>{CONTACT_EMAIL}</a>.</p>
-		</section>
-	</div>
-</Base>
+	<section aria-labelledby="how">
+		<h2 id="how">Set a loop in seconds</h2>
+		<ol class="steps">
+			<li>Pick a song from your music library and play it.</li>
+			<li>Tap the white triangle to start the clip where the playhead is.</li>
+			<li>Tap the black triangle to end it.</li>
+			<li>Fine-tune with the + and − nudge buttons, a tenth of a second per tap, or drag the clip’s ends.</li>
+		</ol>
+		<p>
+			Tap either end of the clip to turn looping on or off. Every change saves automatically, so your loop is waiting
+			the next time you open the song.
+		</p>
+	</section>
+</AppPage>
 
 <style>
-	.eyebrow a {
-		text-decoration: none;
+	.steps {
+		display: grid;
+		gap: 0.6rem;
+		padding-left: 1.25rem;
+		margin-top: 1.25rem;
 	}
 </style>

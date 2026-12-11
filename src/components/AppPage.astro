@@ -1,0 +1,150 @@
+---
+/*
+  The shell every app page shares: the app itself (icon, name, store link,
+  screenshot) as the h1, its feature sections in the slot, the remaining
+  screenshots, recent releases, and support that hands off to the contact
+  form with this app preselected.
+*/
+import { getCollection } from 'astro:content';
+import { CONTACT_EMAIL } from '../consts';
+import type { Product } from '../data/products';
+import Base from '../layouts/Base.astro';
+import AppFeature from './AppFeature.astro';
+import ReleaseRoute from './ReleaseRoute.astro';
+
+interface Props {
+	app: Product;
+	title: string;
+	description: string;
+	category: string;
+	/** Short schema.org feature list, also good search-snippet material. */
+	features: string[];
+}
+const { app, title, description, category, features } = Astro.props;
+const releases = (await getCollection('releases', ({ data }) => !data.draft && data.product === app.slug))
+	.sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf())
+	.slice(0, 3);
+const site = Astro.site ?? new URL('https://martianrover.com');
+const jsonLd = {
+	'@context': 'https://schema.org',
+	'@type': 'MobileApplication',
+	name: app.name,
+	description,
+	operatingSystem: 'iOS',
+	applicationCategory: category,
+	url: new URL(app.page ?? '/', site).toString(),
+	downloadUrl: app.url,
+	image: app.icon && new URL(app.icon, site).toString(),
+	screenshot: app.screenshots?.map((s) => new URL(s.src, site).toString()),
+	featureList: features,
+	offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+	publisher: { '@type': 'Organization', name: 'MartianRover, LLC', url: site.toString() },
+};
+const more = app.screenshots?.slice(1) ?? [];
+const contactHref = `/contact/?topic=${app.slug}`;
+---
+
+<Base title={title} description={description}>
+	<script slot="head" type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
+	<div class="wrap app-page">
+		<p class="eyebrow"><a href="/#apps">MartianRover apps</a> · Free on iPhone and iPad</p>
+		<AppFeature app={app} heading="h1" showPageLink={false} />
+
+		<slot />
+
+		{
+			more.length > 0 && (
+				<section aria-labelledby="screens">
+					<h2 id="screens">See it in action</h2>
+					<div class="screens">
+						{more.map((s) => (
+							<figure class="tablet">
+								<img src={s.src} alt={s.alt} width="1286" height="800" loading="lazy" />
+							</figure>
+						))}
+					</div>
+				</section>
+			)
+		}
+
+		{
+			releases.length > 0 && (
+				<section aria-labelledby="recent">
+					<h2 id="recent">What’s new</h2>
+					<ReleaseRoute releases={releases} showProduct={false} />
+				</section>
+			)
+		}
+
+		<section aria-labelledby="support">
+			<h2 id="support">Support</h2>
+			<p>
+				Questions, ideas or a problem with {app.name}? Send us a message and we’ll reply by email. Tell us which device
+				and iOS version you’re using.
+			</p>
+			<div class="btn-row">
+				<a class="btn" href={contactHref}>Contact {app.name} support</a>
+				{app.url && <a class="btn btn-secondary" href={app.url}>Get {app.name}</a>}
+			</div>
+			<p class="btn-note">
+				Or email <a href={`mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent(app.name)}`}>{CONTACT_EMAIL}</a>
+				{app.privacy && (
+					<>
+						{' '}· <a href={app.privacy}>Privacy policy</a>
+					</>
+				)}
+			</p>
+		</section>
+	</div>
+</Base>
+
+<style>
+	.app-page .eyebrow a {
+		text-decoration: none;
+	}
+	.app-page :global(section) {
+		padding-block: clamp(2rem, 6vw, 3.25rem);
+	}
+	.app-page :global(.feature-list) {
+		display: grid;
+		gap: 1.75rem 3rem;
+		margin-top: 1.25rem;
+	}
+	@media (min-width: 48rem) {
+		.app-page :global(.feature-list) {
+			grid-template-columns: 1fr 1fr;
+		}
+	}
+	.app-page :global(.feature-list h3) {
+		margin: 0 0 0.35rem;
+		font-size: 1.125rem;
+	}
+	.app-page :global(.feature-list p) {
+		margin: 0;
+		color: var(--color-ink-secondary);
+		font-size: 0.9375rem;
+	}
+	.screens {
+		display: grid;
+		gap: var(--space-gap-group);
+		margin-top: 1.25rem;
+	}
+	@media (min-width: 48rem) {
+		.screens {
+			grid-template-columns: 1fr 1fr;
+		}
+	}
+	.tablet {
+		margin: 0;
+		padding: clamp(6px, 1.4vw, 12px);
+		border-radius: calc(var(--radius-card) + 2px);
+		background: var(--color-preview-dark);
+		box-shadow: 0 0 0 1px var(--color-line-subtle);
+	}
+	.tablet img {
+		display: block;
+		width: 100%;
+		height: auto;
+		border-radius: var(--radius-control);
+	}
+</style>

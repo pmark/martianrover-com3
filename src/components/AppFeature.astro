@@ -7,7 +7,7 @@ import type { Product } from '../data/products';
 
 interface Props {
 	app: Product;
-	heading?: 'h2' | 'h3';
+	heading?: 'h1' | 'h2' | 'h3';
 	showPageLink?: boolean;
 }
 const { app, heading: H = 'h3', showPageLink = true } = Astro.props;
@@ -59,7 +59,7 @@ const shot = app.screenshots?.[0];
 		gap: var(--space-gap-related);
 		margin-bottom: 0.75rem;
 	}
-	.app-title :is(h2, h3) {
+	.app-title :is(h1, h2, h3) {
 		margin: 0;
 		font-size: clamp(1.35rem, 4vw, 1.75rem);
 	}

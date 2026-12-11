@@ -1,17 +1,32 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
-  // A static Astro build served by Workers Static Assets. The tiny Worker in
-  // worker/index.js runs only for the exact-path URLs below.
+  // A static Astro build served by Workers Static Assets. The Worker in
+  // worker/index.ts runs only for the paths in run_worker_first.
   "name": "martianrover-com",
-  "main": "worker/index.js",
+  "main": "worker/index.ts",
   "compatibility_date": "2026-12-01",
   "assets": {
     "directory": "./dist",
     "binding": "ASSETS",
     "html_handling": "auto-trailing-slash",
     "not_found_handling": "404-page",
-    // The App Store links to this exact URL.
-    "run_worker_first": ["/midi-opener/privacy_policy.html"]
-  }
+    "run_worker_first": [
+      "/api/*",
+      // The App Store links to this exact URL.
+      "/midi-opener/privacy_policy.html"
+    ]
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "martianrover-contact",
+      "database_id": "ba7fdfee-bf86-431f-aae6-72554aabb6bd",
+      "migrations_dir": "migrations"
+    }
+  ],
+  // Unrestricted binding: it can send only to Email Routing's verified
+  // destination addresses. The destination is the CONTACT_TO secret.
+  "send_email": [{ "name": "EMAIL" }],
+  "observability": { "enabled": true }
   // martianrover.com is attached only once the operator approves the cutover.
 }
