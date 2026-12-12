@@ -1,9 +1,10 @@
 ---
 /*
   One app, shown rather than described: its real icon at home-screen size,
-  its real screenshot in a tablet frame, and the way to get it.
+  its real iPad and iPhone screens side by side, and the way to get it.
 */
 import type { Product } from '../data/products';
+import DeviceShot from './DeviceShot.astro';
 
 interface Props {
 	app: Product;
@@ -11,7 +12,8 @@ interface Props {
 	showPageLink?: boolean;
 }
 const { app, heading: H = 'h3', showPageLink = true } = Astro.props;
-const shot = app.screenshots?.[0];
+const ipad = app.screenshots?.find((s) => s.device === 'ipad');
+const iphone = app.screenshots?.find((s) => s.device === 'iphone');
 ---
 
 <article class="app-feature">
@@ -28,10 +30,11 @@ const shot = app.screenshots?.[0];
 		</div>
 	</div>
 	{
-		shot && (
-			<figure class="tablet">
-				<img src={shot.src} alt={shot.alt} width="1286" height="800" loading="lazy" />
-			</figure>
+		(ipad || iphone) && (
+			<div class:list={['devices', { pair: ipad && iphone }]}>
+				{ipad && <DeviceShot shot={ipad} class="on-ipad" />}
+				{iphone && <DeviceShot shot={iphone} class="on-iphone" />}
+			</div>
 		)
 	}
 </article>
@@ -72,18 +75,22 @@ const shot = app.screenshots?.[0];
 	.app-copy > p {
 		color: var(--color-ink-secondary);
 	}
-	/* A plain device bezel, so the screenshot reads as the real screen it is. */
-	.tablet {
-		margin: 0;
-		padding: clamp(6px, 1.4vw, 14px);
-		border-radius: calc(var(--radius-card) + 4px);
-		background: var(--color-preview-dark);
-		box-shadow: 0 0 0 1px var(--color-line-subtle);
+	/* The iPad, with the iPhone standing in front of its lower right corner,
+	   so both screens read at their true proportions. */
+	.devices {
+		position: relative;
 	}
-	.tablet img {
-		display: block;
-		width: 100%;
-		height: auto;
-		border-radius: var(--radius-control);
+	.devices.pair {
+		padding-right: 14%;
+		padding-bottom: 12%;
+	}
+	.devices.pair :global(.on-iphone) {
+		position: absolute;
+		right: 0;
+		bottom: 0;
+		width: 27%;
+		box-shadow:
+			0 0 0 1px var(--color-line-subtle),
+			0 18px 40px -12px rgb(0 0 0 / 0.45);
 	}
 </style>

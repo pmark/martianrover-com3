@@ -5,6 +5,15 @@
 
 export type ProductKind = 'ios' | 'web' | 'platform';
 
+export interface Screenshot {
+	src: string;
+	alt: string;
+	device: 'iphone' | 'ipad';
+	width: number;
+	height: number;
+	framed?: boolean;
+}
+
 export interface Product {
 	slug: string;
 	name: string;
@@ -17,7 +26,10 @@ export interface Product {
 	/** Its privacy policy, when it has its own. */
 	privacy?: string;
 	icon?: string;
-	screenshots?: { src: string; alt: string }[];
+	/** Real screenshots. The first iPad and first iPhone shot lead the app's
+	 * hero; the rest fill its gallery. `framed` marks App Store artwork that
+	 * already draws its own device, so the site adds no bezel. */
+	screenshots?: Screenshot[];
 }
 
 export const products: Product[] = [
@@ -31,9 +43,11 @@ export const products: Product[] = [
 		privacy: '/midi-opener/privacy_policy.html',
 		icon: '/apps/midi-opener-logo.webp',
 		screenshots: [
-			{ src: '/apps/midi-opener-screenshot1.jpg', alt: 'MIDI Opener playing a song, with the instrument picker open over the track lanes.' },
-			{ src: '/apps/midi-opener-screenshot2.jpg', alt: 'MIDI Opener’s retro 3D visualizer, with each track’s notes streaming toward a neon horizon.' },
-			{ src: '/apps/midi-opener-screenshot3.jpg', alt: 'MIDI Opener showing synchronized lyrics, with the tempo picker open at 120 BPM and speed presets from 0.5x to 2x.' },
+			{ src: '/apps/midi-opener-screenshot1.jpg', device: 'ipad', width: 1286, height: 800, alt: 'MIDI Opener on iPad playing a song, with the instrument picker open over the track lanes.' },
+			{ src: '/apps/midi-opener-iphone-instruments.jpg', device: 'iphone', width: 598, height: 1300, alt: 'MIDI Opener on iPhone, choosing Electric Bass Finger for a track from the instrument picker.' },
+			{ src: '/apps/midi-opener-screenshot2.jpg', device: 'ipad', width: 1286, height: 800, alt: 'MIDI Opener’s retro 3D visualizer on iPad, with each track’s notes streaming toward a neon horizon.' },
+			{ src: '/apps/midi-opener-iphone-focus.jpg', device: 'iphone', width: 598, height: 1300, alt: 'MIDI Opener’s Focus Mode on iPhone, showing the song title, tempo and key over ambient colour.' },
+			{ src: '/apps/midi-opener-screenshot3.jpg', device: 'ipad', width: 1286, height: 800, alt: 'MIDI Opener showing synchronized lyrics, with the tempo picker open at 120 BPM and speed presets from 0.5x to 2x.' },
 		],
 	},
 	{
@@ -45,7 +59,9 @@ export const products: Product[] = [
 		page: '/choreoloop/',
 		icon: '/apps/choreoloop-logo.webp',
 		screenshots: [
-			{ src: '/apps/choreoloop-screenshot1.jpg', alt: 'Choreoloop looping a section of a song, with the clip marked in yellow between its start and end times.' },
+			{ src: '/apps/choreoloop-screenshot1.jpg', device: 'ipad', width: 1286, height: 800, alt: 'Choreoloop on iPad looping a section of a song, with the clip marked in yellow between its start and end times.' },
+			{ src: '/apps/choreoloop-iphone-loop.jpg', device: 'iphone', width: 731, height: 1300, framed: true, alt: 'Choreoloop on iPhone looping part of West Coast Blues between 1:23.4 and 2:06.4, under the caption “Loop audio. Play or dance along.”' },
+			{ src: '/apps/choreoloop-iphone-library.jpg', device: 'iphone', width: 731, height: 1300, framed: true, alt: 'Choreoloop on iPhone listing songs from the music library, under the caption “Practice with songs in your library.”' },
 		],
 	},
 	{

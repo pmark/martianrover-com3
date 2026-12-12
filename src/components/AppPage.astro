@@ -10,6 +10,7 @@ import { CONTACT_EMAIL } from '../consts';
 import type { Product } from '../data/products';
 import Base from '../layouts/Base.astro';
 import AppFeature from './AppFeature.astro';
+import DeviceShot from './DeviceShot.astro';
 import ReleaseRoute from './ReleaseRoute.astro';
 
 interface Props {
@@ -40,7 +41,11 @@ const jsonLd = {
 	offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
 	publisher: { '@type': 'Organization', name: 'MartianRover, LLC', url: site.toString() },
 };
-const more = app.screenshots?.slice(1) ?? [];
+const shots = app.screenshots ?? [];
+const heroShots = [shots.find((s) => s.device === 'ipad'), shots.find((s) => s.device === 'iphone')];
+const more = shots.filter((s) => !heroShots.includes(s));
+const moreIpad = more.filter((s) => s.device === 'ipad');
+const moreIphone = more.filter((s) => s.device === 'iphone');
 const contactHref = `/contact/?topic=${app.slug}`;
 ---
 
@@ -56,13 +61,16 @@ const contactHref = `/contact/?topic=${app.slug}`;
 			more.length > 0 && (
 				<section aria-labelledby="screens">
 					<h2 id="screens">See it in action</h2>
-					<div class="screens">
-						{more.map((s) => (
-							<figure class="tablet">
-								<img src={s.src} alt={s.alt} width="1286" height="800" loading="lazy" />
-							</figure>
-						))}
-					</div>
+					{moreIphone.length > 0 && (
+						<div class="screens screens-iphone">
+							{moreIphone.map((s) => <DeviceShot shot={s} />)}
+						</div>
+					)}
+					{moreIpad.length > 0 && (
+						<div class="screens">
+							{moreIpad.map((s) => <DeviceShot shot={s} />)}
+						</div>
+					)}
 				</section>
 			)
 		}
@@ -134,17 +142,13 @@ const contactHref = `/contact/?topic=${app.slug}`;
 			grid-template-columns: 1fr 1fr;
 		}
 	}
-	.tablet {
-		margin: 0;
-		padding: clamp(6px, 1.4vw, 12px);
-		border-radius: calc(var(--radius-card) + 2px);
-		background: var(--color-preview-dark);
-		box-shadow: 0 0 0 1px var(--color-line-subtle);
+	.screens-iphone {
+		grid-template-columns: repeat(auto-fit, minmax(9rem, 15rem));
+		justify-content: center;
 	}
-	.tablet img {
-		display: block;
-		width: 100%;
-		height: auto;
-		border-radius: var(--radius-control);
+	@media (min-width: 48rem) {
+		.screens.screens-iphone {
+			grid-template-columns: repeat(auto-fit, minmax(9rem, 15rem));
+		}
 	}
 </style>

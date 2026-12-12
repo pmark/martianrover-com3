@@ -1,0 +1,55 @@
+---
+/*
+  One real screenshot shown on the device it came from: a plain iPad or
+  iPhone bezel, so the picture reads as the real screen it is. App Store
+  artwork that already draws its own phone (`framed`) gets no second bezel.
+*/
+import type { Screenshot } from '../data/products';
+
+interface Props {
+	shot: Screenshot;
+	class?: string;
+	loading?: 'lazy' | 'eager';
+}
+const { shot, class: className, loading = 'lazy' } = Astro.props;
+---
+
+<figure class:list={['device', `device-${shot.device}`, { framed: shot.framed }, className]}>
+	<img src={shot.src} alt={shot.alt} width={shot.width} height={shot.height} loading={loading} />
+</figure>
+
+<style>
+	.device {
+		margin: 0;
+		background: var(--color-preview-dark);
+		box-shadow: 0 0 0 1px var(--color-line-subtle);
+	}
+	.device img {
+		display: block;
+		width: 100%;
+		height: auto;
+	}
+	.device-ipad {
+		padding: clamp(5px, 1.3vw, 12px);
+		border-radius: calc(var(--radius-card) + 2px);
+	}
+	.device-ipad img {
+		border-radius: var(--radius-control);
+	}
+	.device-iphone {
+		padding: clamp(3px, 0.8vw, 7px);
+		border-radius: clamp(14px, 3vw, 30px);
+	}
+	.device-iphone img {
+		border-radius: clamp(11px, 2.4vw, 24px);
+	}
+	.device.framed {
+		padding: 0;
+		background: none;
+		border-radius: var(--radius-card);
+		overflow: hidden;
+	}
+	.device.framed img {
+		border-radius: 0;
+	}
+</style>
