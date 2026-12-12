@@ -1,6 +1,7 @@
 ---
 import { getCollection } from 'astro:content';
 import AppFeature from '../components/AppFeature.astro';
+import SiteCard from '../components/SiteCard.astro';
 import ReleaseRoute from '../components/ReleaseRoute.astro';
 import { CONTACT_EMAIL, FIELD_NOTES_URL, MISSION_CONTROL_URL, SITE_DESCRIPTION } from '../consts';
 import { products } from '../data/products';
@@ -38,17 +39,8 @@ const latest = (await getCollection('releases', ({ data }) => !data.draft))
 		<section class="surface glass" id="web" aria-labelledby="web-title">
 			<p class="eyebrow">On the web</p>
 			<h2 id="web-title">Sites we’ve launched</h2>
-			<div class="ideas ideas-2">
-				{
-					sites.map((site) => (
-						<div class="idea">
-							<h3>
-								<a href={site.url}>{site.name}</a>
-							</h3>
-							<p>{site.tagline}</p>
-						</div>
-					))
-				}
+			<div class="site-grid">
+				{sites.map((site) => <SiteCard site={site} />)}
 			</div>
 		</section>
 
@@ -106,6 +98,16 @@ const latest = (await getCollection('releases', ({ data }) => !data.draft))
 </Base>
 
 <style>
+	.site-grid {
+		display: grid;
+		gap: var(--space-gap-group);
+		margin-top: var(--space-gap-group);
+	}
+	@media (min-width: 48rem) {
+		.site-grid {
+			grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
+		}
+	}
 	.hero h1 {
 		font-size: clamp(2.1rem, 7vw, 3.6rem);
 		max-width: 18ch;

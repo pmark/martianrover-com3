@@ -26,6 +26,8 @@ export interface Product {
 	/** Its privacy policy, when it has its own. */
 	privacy?: string;
 	icon?: string;
+	/** A website's own social preview image, shown as its card banner. */
+	preview?: string;
 	/** Real screenshots. The first iPad and first iPhone shot lead the app's
 	 * hero; the rest fill its gallery. `framed` marks App Store artwork that
 	 * already draws its own device, so the site adds no bezel. */
@@ -70,6 +72,17 @@ export const products: Product[] = [
 		kind: 'platform',
 		tagline: 'Decides what your coding agents build next, stops for your approval, and checks the work.',
 		url: 'https://arcadiamissioncontrol.com',
+		icon: '/sites/arcadia-logo.svg',
+		preview: '/sites/arcadia-preview.jpg',
+	},
+	{
+		slug: 'private-practice-now',
+		name: 'Private Practice Now',
+		kind: 'web',
+		tagline: 'Websites for therapists in private practice, built and hosted, starting with a free consultation.',
+		url: 'https://privatepracticenow.com',
+		icon: '/sites/ppn-logo.svg',
+		preview: '/sites/ppn-preview.jpg',
 	},
 	{
 		slug: 'number-trek',
@@ -77,6 +90,8 @@ export const products: Product[] = [
 		kind: 'web',
 		tagline: 'A spoken, picture-first math adventure for ages 5 to 11. No ads, no accounts, no tracking.',
 		url: 'https://numbertrek.com',
+		icon: '/sites/numbertrek-logo.png',
+		preview: '/sites/numbertrek-preview.jpg',
 	},
 	{
 		slug: 'martianrover-com',

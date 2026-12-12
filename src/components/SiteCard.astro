@@ -1,0 +1,127 @@
+---
+/*
+  One website in the portfolio, shown with its own brand: the site's social
+  preview as a banner, its logo, name, domain and a one-line pitch. The
+  whole card is the link, so it opens the site.
+*/
+import type { Product } from '../data/products';
+
+interface Props {
+	site: Product;
+}
+const { site } = Astro.props;
+const domain = site.url ? new URL(site.url).hostname.replace(/^www\./, '') : '';
+---
+
+<a class="site-card" href={site.url} rel="noopener">
+	{
+		site.preview && (
+			<span class="site-banner">
+				<img src={site.preview} alt="" width="960" height="504" loading="lazy" decoding="async" />
+			</span>
+		)
+	}
+	<span class="site-body">
+		<span class="site-id">
+			{site.icon && <img class="site-logo" src={site.icon} alt="" width="48" height="48" loading="lazy" />}
+			<span>
+				<span class="site-name">{site.name}</span>
+				<span class="site-domain">{domain} <span aria-hidden="true">↗</span></span>
+			</span>
+		</span>
+		<span class="site-tagline">{site.tagline}</span>
+	</span>
+</a>
+
+<style>
+	.site-card {
+		display: flex;
+		flex-direction: column;
+		overflow: hidden;
+		border-radius: var(--radius-card);
+		border: 1px solid var(--color-line-subtle);
+		background: var(--color-surface-card);
+		color: inherit;
+		text-decoration: none;
+		transition:
+			transform 180ms ease,
+			border-color 180ms ease,
+			box-shadow 180ms ease;
+	}
+	.site-card:hover,
+	.site-card:focus-visible {
+		transform: translateY(-3px);
+		border-color: var(--color-brand-accent);
+		box-shadow: 0 14px 34px rgb(0 0 0 / 0.16);
+	}
+	.site-card:focus-visible {
+		outline: 2px solid var(--color-brand-accent);
+		outline-offset: 3px;
+	}
+	.site-banner {
+		display: block;
+		aspect-ratio: 1200 / 630;
+		overflow: hidden;
+		border-bottom: 1px solid var(--color-line-subtle);
+	}
+	.site-banner img {
+		display: block;
+		width: 100%;
+		height: 100%;
+		object-fit: cover;
+		transition: transform 400ms ease;
+	}
+	.site-card:hover .site-banner img {
+		transform: scale(1.03);
+	}
+	.site-body {
+		display: grid;
+		gap: var(--space-gap-related);
+		padding: 1.1rem 1.25rem 1.35rem;
+	}
+	.site-id {
+		display: flex;
+		align-items: center;
+		gap: 0.75rem;
+	}
+	.site-logo {
+		flex: none;
+		width: 48px;
+		height: 48px;
+		border-radius: var(--radius-icon);
+		box-shadow: 0 0 0 1px var(--color-line-subtle);
+	}
+	.site-name {
+		display: block;
+		font-family: var(--font-display, inherit);
+		font-weight: 650;
+		font-size: 1.125rem;
+		line-height: 1.2;
+	}
+	.site-id > span {
+		min-width: 0;
+	}
+	.site-domain {
+		display: block;
+		overflow: hidden;
+		white-space: nowrap;
+		text-overflow: ellipsis;
+		font-family: var(--font-mono, monospace);
+		font-size: 0.75rem;
+		color: var(--color-brand-accent-text);
+	}
+	.site-tagline {
+		color: var(--color-ink-secondary);
+		font-size: 0.9375rem;
+	}
+	@media (prefers-reduced-motion: reduce) {
+		.site-card,
+		.site-banner img {
+			transition: none;
+		}
+		.site-card:hover,
+		.site-card:hover .site-banner img {
+			transform: none;
+		}
+	}
+</style>
