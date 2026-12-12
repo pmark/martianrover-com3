@@ -15,6 +15,9 @@
 	--color-ink-muted: #5c534b;
 	--color-line-subtle: rgb(23 19 15 / 0.12);
 	--color-brand-accent: #c43f16;
+	/* The mark: Arcadia blue orbit, black treads (DESIGN.md mark). */
+	--color-brand-orbit: #2f7fd8;
+	--color-brand-tread: #141215;
 	--color-brand-accent-ink: #ffffff;
 	--color-brand-accent-soft: rgb(196 63 22 / 0.08);
 	--color-brand-accent-text: #9c3210;
@@ -71,6 +74,7 @@
 		--color-ink-muted: #b0a79d;
 		--color-line-subtle: rgb(244 239 233 / 0.12);
 		--color-brand-accent: #ff6a33;
+		--color-brand-orbit: #6cb8ff;
 		--color-brand-accent-ink: #1a0a04;
 		--color-brand-accent-soft: rgb(255 106 51 / 0.12);
 		--color-brand-accent-text: #ff7a47;
@@ -100,6 +104,7 @@
 	--color-ink-muted: #b0a79d;
 	--color-line-subtle: rgb(244 239 233 / 0.12);
 	--color-brand-accent: #ff6a33;
+	--color-brand-orbit: #6cb8ff;
 	--color-brand-accent-ink: #1a0a04;
 	--color-brand-accent-soft: rgb(255 106 51 / 0.12);
 	--color-brand-accent-text: #ff7a47;

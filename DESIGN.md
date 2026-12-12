@@ -22,7 +22,7 @@ In Arcadia's model a theme resolves `base (Arcadia) → portfolio → Project`, 
 |---|---|
 | `--color-brand-accent` | Rust, unchanged from the Arcadia base: `#c43f16` light, `#ff6a33` dark |
 | tint | None. Panels stay neutral so the sky carries the colour |
-| mark | The rover (`RoverMark.astro`, `public/favicon.svg`): an accent chassis with ink mast and wheels; reads in one colour |
+| mark | Treads in orbit (`RoverMark.astro`, `public/favicon.svg`): a rust Mars (`--color-brand-accent`) crossed by two black rover tracks (`--color-brand-tread`), inside a thin Arcadia-blue orbit (`--color-brand-orbit`), the blue that ties MartianRover to Arcadia Mission Control |
 | name | MartianRover, set as a two-tone wordmark with "Martian" in `--color-brand-accent-text` |
 
 The sky is shared with Arcadia and never themed.
