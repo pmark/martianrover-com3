@@ -27,6 +27,12 @@
   // Unrestricted binding: it can send only to Email Routing's verified
   // destination addresses. The destination is the CONTACT_TO secret.
   "send_email": [{ "name": "EMAIL" }],
-  "observability": { "enabled": true }
-  // martianrover.com is attached only once the operator approves the cutover.
+  "observability": { "enabled": true },
+  // Keep the workers.dev preview alongside the real domain.
+  "workers_dev": true,
+  "preview_urls": true,
+  "routes": [
+    { "pattern": "martianrover.com", "custom_domain": true },
+    { "pattern": "www.martianrover.com", "custom_domain": true }
+  ]
 }
