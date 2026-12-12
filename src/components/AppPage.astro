@@ -92,7 +92,7 @@ const contactHref = `/contact/?topic=${app.slug}`;
 			</p>
 			<div class="btn-row">
 				<a class="btn" href={contactHref}>Contact {app.name} support</a>
-				{app.url && <a class="btn btn-secondary" href={app.url}>Get {app.name}</a>}
+				{app.url && <a class="btn btn-secondary" href={app.url} data-track={`app_store_click:${app.slug}`}>Get {app.name}</a>}
 			</div>
 			<p class="btn-note">
 				Or email <a href={`mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent(app.name)}`}>{CONTACT_EMAIL}</a>

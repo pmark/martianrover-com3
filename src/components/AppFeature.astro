@@ -24,7 +24,7 @@ const iphone = app.screenshots?.find((s) => s.device === 'iphone');
 		</div>
 		<p>{app.tagline}</p>
 		<div class="btn-row">
-			{app.url && <a class="btn" href={app.url}>Get it on the App Store</a>}
+			{app.url && <a class="btn" href={app.url} data-track={`app_store_click:${app.slug}`}>Get it on the App Store</a>}
 			{!app.url && <p class="btn-note">App Store link coming soon.</p>}
 			{showPageLink && app.page && <a class="btn btn-secondary" href={app.page}>{app.privacy ? 'Support and privacy' : 'Support'}</a>}
 		</div>

@@ -8,8 +8,12 @@
   - Exact-path .html URLs other systems link to (the App Store's privacy
     policy link), served in place with a 200 instead of the assets'
     auto-trailing-slash redirect.
+  - POST /api/event: anonymous click counts (App Store links) from the
+    analytics beacon, via the shared site-analytics kit.
 */
 import { EmailMessage } from 'cloudflare:email';
+import { countEvent, handleEventBeacon, type EventDataset } from 'site-analytics/counter';
+import { ANALYTICS_SITE, PRODUCTION_HOSTS } from '../src/consts';
 import { contactTopics } from '../src/data/products';
 
 interface Env {
@@ -17,7 +21,11 @@ interface Env {
 	DB: D1Database;
 	EMAIL: SendEmail;
 	CONTACT_TO: string;
+	EVENTS?: EventDataset;
 }
+
+/** Click events the browser may report. Anything else is ignored. */
+const BROWSER_EVENTS = ['app_store_click'];
 
 const FROM = 'contact-form@martianrover.com';
 const topics = new Map(contactTopics.map((t) => [t.slug, t.name]));
@@ -26,6 +34,8 @@ export default {
 	async fetch(request, env): Promise<Response> {
 		const url = new URL(request.url);
 		if (url.pathname === '/api/contact') return contact(request, env);
+		if (url.pathname === '/api/event')
+			return handleEventBeacon(request, env.EVENTS, { site: ANALYTICS_SITE, hosts: PRODUCTION_HOSTS, events: BROWSER_EVENTS });
 		if (url.pathname.endsWith('.html')) {
 			url.pathname = url.pathname.slice(0, -'.html'.length);
 			return env.ASSETS.fetch(new Request(url, request));
@@ -76,6 +86,9 @@ async function contact(request: Request, env: Env): Promise<Response> {
 		console.error('contact: store failed', error);
 		return fail('Your message could not be sent right now.', 500);
 	}
+	// v1: a real (non-bot) message was stored. The topic is a fixed slug, not
+	// anything the visitor typed.
+	countEvent(env.EVENTS, { site: ANALYTICS_SITE, event: 'contact_accepted', detail: topic, requestUrl: request.url, hosts: PRODUCTION_HOSTS });
 
 	try {
 		const topicName = topics.get(topic)!;
