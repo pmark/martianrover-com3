@@ -19,7 +19,7 @@ answer, a host step, a pasted log) is a gap: record it as friction (section 7).
 
 Canonical roles, defaults and dispatch: [session-roles-and-briefs.md](session-roles-and-briefs.md),
 `config/defaults/agent-roles.json` (`arcadia roles --json`) and
-[arcadia-role](https://github.com/pmark/arcadia/blob/94392ef736576df63243bc2ba472bbcf1db7f6b8/.agents/skills/arcadia-role/SKILL.md). Read them before launch;
+[arcadia-role](https://github.com/pmark/arcadia/blob/6c73edf0900481d9dc2954bd0c91412bd5914a46/.agents/skills/arcadia-role/SKILL.md). Read them before launch;
 use the installed skill in adopting Projects. Historical Driver/Reviewer names
 are descriptions, not additional role IDs.
 
