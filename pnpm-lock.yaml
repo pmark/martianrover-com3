@@ -21,8 +21,8 @@ importers:
         specifier: 5.12.1
         version: 5.12.1
       site-analytics:
-        specifier: github:pmark/site-analytics#v0.1.0
-        version: git+https://github.com/pmark/site-analytics.git#d2380517ea1718d056f3ab6deca61207aeb747d4(astro@7.5.1(@types/node@26.6.12)(esbuild@0.28.2)(yaml@2.9.1))
+        specifier: github:pmark/site-analytics#cc3eac477025811e65a32789a49e995f2f50b944
+        version: git+https://github.com/pmark/site-analytics.git#cc3eac477025811e65a32789a49e995f2f50b944(astro@7.5.1(@types/node@26.6.12)(esbuild@0.28.2)(yaml@2.9.1))
     devDependencies:
       '@astrojs/check':
         specifier: ^0.9.12
@@ -1849,8 +1849,8 @@ packages:
     resolution: {integrity: sha512-Xeg0ma58PRiVJnAZKotI4Re8LKcjRIvle3ynYviPguyb7NVYgMqnhCf0zQxxkKj26vxL0ZPsC9cicDyRDeZbwA==}
     engines: {node: '>=20'}
 
-  site-analytics@git+https://github.com/pmark/site-analytics.git#d2380517ea1718d056f3ab6deca61207aeb747d4:
-    resolution: {commit: d2380517ea1718d056f3ab6deca61207aeb747d4, repo: https://github.com/pmark/site-analytics.git, type: git}
+  site-analytics@git+https://github.com/pmark/site-analytics.git#cc3eac477025811e65a32789a49e995f2f50b944:
+    resolution: {commit: cc3eac477025811e65a32789a49e995f2f50b944, repo: https://github.com/pmark/site-analytics.git, type: git}
     version: 0.1.0
     engines: {node: '>=22.12.0'}
     hasBin: true
@@ -4028,7 +4028,7 @@ snapshots:
 
   sisteransi@2.0.1: {}
 
-  site-analytics@git+https://github.com/pmark/site-analytics.git#d2380517ea1718d056f3ab6deca61207aeb747d4(astro@7.5.1(@types/node@26.6.12)(esbuild@0.28.2)(yaml@2.9.1)):
+  site-analytics@git+https://github.com/pmark/site-analytics.git#cc3eac477025811e65a32789a49e995f2f50b944(astro@7.5.1(@types/node@26.6.12)(esbuild@0.28.2)(yaml@2.9.1)):
     optionalDependencies:
       astro: 7.5.1(@types/node@26.6.12)(esbuild@0.28.2)(yaml@2.9.1)
 
