@@ -2,11 +2,13 @@ import assert from 'node:assert/strict';
 import { readFile, stat } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import { XMLParser } from 'fast-xml-parser';
+import { loadEnv } from 'vite';
 
 const root = resolve('dist');
 const read = (path) => readFile(resolve(root, path), 'utf8');
-const token = process.env.PUBLIC_WEB_ANALYTICS_TOKEN?.trim();
-const trackEvents = process.env.PUBLIC_ANALYTICS_EVENTS === '1';
+const analyticsEnv = loadEnv('production', process.cwd(), 'PUBLIC_');
+const token = analyticsEnv.PUBLIC_WEB_ANALYTICS_TOKEN?.trim();
+const trackEvents = analyticsEnv.PUBLIC_ANALYTICS_EVENTS === '1';
 const parser = new XMLParser();
 const sitemap = parser.parse(await read('sitemap-0.xml'));
 const urls = sitemap.urlset.url.map((entry) => new URL(entry.loc));
