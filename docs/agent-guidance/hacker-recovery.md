@@ -127,7 +127,7 @@ Fix the owning procedure or guard so the next supervisor sees the classification
 and trigger before repeating the failure; capture missing capabilities through
 Agent Asks. No second memory store, watcher, automatic launch or service install.
 
-For assignment protocol use [arcadia-hacker](https://github.com/pmark/arcadia/blob/94392ef736576df63243bc2ba472bbcf1db7f6b8/.agents/skills/arcadia-hacker/SKILL.md).
+For assignment protocol use [arcadia-hacker](https://github.com/pmark/arcadia/blob/6c73edf0900481d9dc2954bd0c91412bd5914a46/.agents/skills/arcadia-hacker/SKILL.md).
 Mode assignment, model selection, launch/admission and permissions remain
 separate facts; the Hacker label proves none of them.
 <!-- ARCADIA_CONTEXT_END -->

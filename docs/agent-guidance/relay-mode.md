@@ -8,13 +8,13 @@ CONSTITUTION.md still bind; retrieval grants no authority.
 
 Relay isn't built yet. When the operator asks for Relay mode, or a first-time operator
 wants to use the Way by conversation, load the
-[arcadia-relay skill](https://github.com/pmark/arcadia/blob/94392ef736576df63243bc2ba472bbcf1db7f6b8/.agents/skills/arcadia-relay/SKILL.md) and follow it. It's a
+[arcadia-relay skill](https://github.com/pmark/arcadia/blob/6c73edf0900481d9dc2954bd0c91412bd5914a46/.agents/skills/arcadia-relay/SKILL.md) and follow it. It's a
 labelled simulation: every turn that did something separates what Arcadia really did from
 what the agent improvised and what Relay can't do yet.
 
 Relay mode changes how a session talks to the operator, not what it may do. The default
 session role stays as `AGENTS.md` states it until a Decision changes it. The design is in
-[docs/design/relay/](https://github.com/pmark/arcadia/blob/94392ef736576df63243bc2ba472bbcf1db7f6b8/docs/design/relay/brief.md).
+[docs/design/relay/](https://github.com/pmark/arcadia/blob/6c73edf0900481d9dc2954bd0c91412bd5914a46/docs/design/relay/brief.md).
 
 When the operator works in Relay mode, their use of Relay also drives planned work:
 every gap leaves a signal, triage turns it into a queued Action, and production performs
