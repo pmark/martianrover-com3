@@ -25,8 +25,9 @@
 .kicker::before {
 	content: '';
 	width: 2.3rem;
-	height: 2px;
-	background: currentColor;
+	height: 0.65rem;
+	background: repeating-linear-gradient(120deg, currentColor 0 2px, transparent 2px 5px) top / 100% 2px no-repeat,
+		repeating-linear-gradient(60deg, currentColor 0 2px, transparent 2px 5px) bottom / 100% 2px no-repeat;
 }
 .studio .intro {
 	position: relative;
@@ -242,4 +243,24 @@
 	.studio .columns { gap: 2.4rem; }
 	.studio .actions { column-gap: 1.15rem; }
 	#contact .actions { flex-direction: column; }
+}
+
+.consultation-questions {
+  margin-top: clamp(2rem, 4vw, 4rem);
+}
+.consultation-questions details {
+  border-bottom: 1px solid var(--color-line-subtle);
+}
+.consultation-questions summary {
+  padding-block: 0.85rem;
+  min-height: 44px;
+  box-sizing: border-box;
+  cursor: pointer;
+  font-family: var(--font-display);
+  font-weight: 600;
+}
+.consultation-questions p {
+  max-width: 46rem;
+  color: var(--color-ink-secondary);
+  margin: 0 0 0.85rem;
 }

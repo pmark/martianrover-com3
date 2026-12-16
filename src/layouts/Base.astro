@@ -9,12 +9,14 @@ import { PRODUCTION_HOSTS, WEB_ANALYTICS_TOKEN } from '../consts';
 interface Props {
 	title: string;
 	description: string;
-	article?: { published: Date };
+	article?: { published: Date; headline?: string };
+	image?: { src: string; alt: string };
+	noindex?: boolean;
 	/** The studio homepage has its own panorama and section backgrounds. */
 	studio?: boolean;
 }
 
-const { title, description, article, studio = false } = Astro.props;
+const { title, description, article, image, noindex, studio = false } = Astro.props;
 ---
 
 <!doctype html>
@@ -33,7 +35,7 @@ const { title, description, article, studio = false } = Astro.props;
 				if (sky) for (const [name, value] of Object.entries(sky)) document.documentElement.style.setProperty(name, String(value));
 			} catch {}
 		</script>
-		<BaseHead title={title} description={description} article={article}>
+		<BaseHead title={title} description={description} article={article} image={image} noindex={noindex}>
 			<slot name="head" />
 		</BaseHead>
 	</head>

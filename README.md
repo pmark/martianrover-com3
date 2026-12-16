@@ -9,6 +9,7 @@ pnpm install
 pnpm dev        # http://localhost:4321
 pnpm build      # static site in dist/
 pnpm preview
+pnpm pre-pr     # build, Astro diagnostics and offline site checks
 ```
 
 Append `#dawn`, `#day`, `#dusk` or `#night` to a detail page URL to freeze the sky at that phase for screenshots.
@@ -17,7 +18,7 @@ Append `#dawn`, `#day`, `#dusk` or `#night` to a detail page URL to freeze the s
 
 - `DESIGN.md`: how the site looks and why. Read it before changing any style.
 - `src/styles/tokens.css`: every colour, size and duration. `global.css` uses only these.
-- `src/pages/index.astro` holds the editable consulting copy and email invitation. Rates, timing and engagement terms are intentionally omitted. `src/styles/studio.css` styles this page.
+- `src/pages/index.astro` holds the editable consulting copy and contact invitation. All inquiries go through `/contact/`. Rates, timing and engagement terms are intentionally omitted. `src/styles/studio.css` styles this page.
 - `src/lib/field-notes.ts` reads the public Atom feed during the build. Offline builds keep the archive and subscription links.
 - `src/data/products.ts`: the apps and sites, used by the home page, app pages and release notes.
 - `src/content/releases/`: one Markdown file per release. Front matter: `title`, `date`, `product` (a slug from `products.ts`), optional `version`, `summary`, `status` (`done` or `working`), `draft`.

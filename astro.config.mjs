@@ -34,6 +34,7 @@ export default defineConfig({
 	integrations: [
 		sitemap({
 			serialize(item) {
+				if (/\/(contact\/thanks|404)\/?$/.test(new URL(item.url).pathname)) return undefined;
 				for (const path of exactHtmlPaths) item.url = item.url.replace(`${path}/`, path);
 				return item;
 			},

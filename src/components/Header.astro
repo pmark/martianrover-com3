@@ -1,5 +1,5 @@
 ---
-import { CONTACT_EMAIL, SITE_TITLE } from '../consts';
+import { SITE_TITLE } from '../consts';
 import RoverMark from './RoverMark.astro';
 
 const home = Astro.url.pathname === '/';
@@ -17,10 +17,10 @@ const home = Astro.url.pathname === '/';
 			<a href="/releases/" aria-current={Astro.url.pathname.startsWith('/releases/') ? 'true' : undefined}>Releases</a>
 			<a href="/#field-notes">Field Notes</a>
 		</nav>
-		<a class="header-cta" href={'mailto:' + CONTACT_EMAIL}>
+		<a class="header-cta" href="/contact/">
 			Contact Mark
 			<svg width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
-				<path d="M4 16 16 4M5 4h11v11"/>
+				<path d="M2 10h16m-7-7 7 7-7 7"/>
 			</svg>
 		</a>
 	</div>

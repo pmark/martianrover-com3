@@ -8,7 +8,7 @@ The source of truth for values is [`src/styles/tokens.css`](src/styles/tokens.cs
 
 ## Studio homepage
 
-The consulting homepage uses a static dusk illustration in both color schemes. On narrow screens the rover sits below the copy. Keep the orbit mark, local fonts and rust accents across the site. The homepage uses full-width sections, open columns, authentic screenshots and compact rectangular actions. The panel and simulated sky patterns below apply to detail pages. Navigation sits over the opening sky on the homepage and on a solid surface elsewhere.
+The consulting homepage uses a static dusk illustration in both color schemes. Twin rover tracks lead toward the horizon, with the crop positioned to keep them visible on narrow screens. Small paired tread marks introduce section labels. Keep the orbit mark, local fonts and rust accents across the site. The homepage uses full-width sections, open columns, authentic screenshots and compact rectangular actions. The panel and simulated sky patterns below apply to detail pages. Navigation sits over the opening sky on the homepage and on a solid surface elsewhere.
 
 ## 1. Five rules
 

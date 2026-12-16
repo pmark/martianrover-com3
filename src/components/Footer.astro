@@ -1,5 +1,5 @@
 ---
-import { CONTACT_EMAIL, FIELD_NOTES_URL, MISSION_CONTROL_URL, ORG_NAME } from '../consts';
+import { FIELD_NOTES_URL, MISSION_CONTROL_URL, ORG_NAME } from '../consts';
 import ThemeSwitch from './ThemeSwitch.astro';
 const year = new Date().getFullYear();
 ---
@@ -21,8 +21,7 @@ const year = new Date().getFullYear();
 			<a href={FIELD_NOTES_URL}>Field Notes</a> &middot;
 			<a href={MISSION_CONTROL_URL}>Arcadia Mission Control</a> &middot;
 			<a href="/contact/">Contact form</a> &middot;
-			<a href="/privacy/">Privacy</a> &middot;
-			<a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>
+			<a href="/privacy/">Privacy</a>
 		</p>
 		<div class="footer-row">
 			<p>&copy; {year} {ORG_NAME}</p>

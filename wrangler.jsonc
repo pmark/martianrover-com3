@@ -27,9 +27,8 @@
   // Unrestricted binding: it can send only to Email Routing's verified
   // destination addresses. The destination is the CONTACT_TO secret.
   "send_email": [{ "name": "EMAIL" }],
-  // Anonymous event counts (contact form, App Store clicks) for the daily
-  // report. One dataset shared by every MartianRover site; see site-analytics.
-  "analytics_engine_datasets": [{ "binding": "EVENTS", "dataset": "site_events" }],
+  // Opt in to anonymous event counts only after updating the privacy policy.
+  // "analytics_engine_datasets": [{ "binding": "EVENTS", "dataset": "site_events" }],
   "observability": { "enabled": true },
   // Keep the workers.dev preview alongside the real domain.
   "workers_dev": true,

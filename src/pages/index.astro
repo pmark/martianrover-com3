@@ -2,7 +2,7 @@
 import { getCollection } from 'astro:content';
 import AppFeature from '../components/AppFeature.astro';
 import ReleaseRoute from '../components/ReleaseRoute.astro';
-import { CONTACT_EMAIL, FIELD_NOTES_FEED, FIELD_NOTES_URL, SITE_DESCRIPTION } from '../consts';
+import { FIELD_NOTES_FEED, FIELD_NOTES_URL, SITE_DESCRIPTION } from '../consts';
 import { products } from '../data/products';
 import { recentNotes } from '../lib/field-notes';
 import Base from '../layouts/Base.astro';
@@ -15,18 +15,13 @@ const latest = (await getCollection('releases', ({ data }) => !data.draft))
 	.slice(0, 3);
 const notes = await recentNotes();
 const fmt = new Intl.DateTimeFormat('en-US', { year: 'numeric', month: 'short', day: 'numeric', timeZone: 'UTC' });
-const email = 'mailto:' + CONTACT_EMAIL;
-const panorama = '/martian-dusk.webp';
+
 ---
 
-<Base title="MartianRover · Helping you ship software built with AI" description={SITE_DESCRIPTION} studio>
-	<Fragment slot="head">
-		<meta property="og:image" content={new URL(panorama, Astro.site).href} />
-		<meta property="og:image:alt" content="A rover overlooking a Martian valley at sunset" />
-	</Fragment>
+<Base title="AI Software Consulting for Apps and Websites · MartianRover" description={SITE_DESCRIPTION} studio>
 	<div class="studio">
 		<section class="intro" aria-labelledby="hero-title">
-			<img class="panorama" src={panorama} width="1881" height="836" fetchpriority="high" alt="" />
+			<img class="panorama" src="/martian-dusk.webp" width="1881" height="836" fetchpriority="high" alt="" />
 			<div class="measure">
 				<p class="kicker">Independent software studio</p>
 				<h1 id="hero-title">Let’s get your<br />software <span>shipped.</span></h1>
@@ -35,7 +30,7 @@ const panorama = '/martian-dusk.webp';
 					fix what’s stuck, and ship software they can maintain.
 				</p>
 				<div class="actions">
-					<a class="primary" href={email}>Talk about your project <span aria-hidden="true">→</span></a>
+					<a class="primary" href="/contact/">Talk about your project <span aria-hidden="true">→</span></a>
 					<a class="secondary" href="#proof">See what I’ve shipped <span aria-hidden="true">↓</span></a>
 				</div>
 			</div>
@@ -46,7 +41,10 @@ const panorama = '/martian-dusk.webp';
 				<p class="kicker">Consultation</p>
 				<div class="introduction">
 					<h2 id="help-title">How I can help</h2>
-					<p>I’m Mark, the developer behind <a href="/midi-opener/">MIDI Opener</a> and <a href="/choreoloop/">Choreoloop</a>. I work alongside you in your own setup, using Arcadia to keep track of the work.</p>
+					<p>
+						I’m Mark, the developer behind <a href="/midi-opener/">MIDI Opener</a> and <a href="/choreoloop/">Choreoloop</a>. At MartianRover, my independent software studio, I help you finish
+						AI-assisted projects in your own development environment.
+					</p>
 				</div>
 				<div class="columns stages">
 					<article>
@@ -70,6 +68,20 @@ const panorama = '/martian-dusk.webp';
 						</h3>
 						<p>We’ll plan maintenance alongside new features and automate recurring chores. A weekly update and a project log show what changed, why it changed and where you want to go next.</p>
 					</article>
+				</div>
+				<div class="consultation-questions">
+					<details>
+						<summary>What should I bring?</summary>
+						<p>Bring a short description of your goal, what works today and any error messages with secrets removed. <a href="/contact/">Tell me about your project</a>.</p>
+					</details>
+					<details>
+						<summary>Will we need to rewrite my code?</summary>
+						<p>We’ll run it first and inspect the parts that matter. Often a focused fix or a test is enough. If a rewrite makes sense, we’ll discuss the trade-offs before you decide.</p>
+					</details>
+					<details>
+						<summary>What can I delegate to coding agents?</summary>
+						<p>Codex or Claude Code can help with bounded fixes and tests. Keep ownership of the repository and review changes before release. <a href="#arcadia">Arcadia</a> helps track the work and decisions.</p>
+					</details>
 				</div>
 			</div>
 		</section>
@@ -156,8 +168,7 @@ const panorama = '/martian-dusk.webp';
 				<h2 id="contact-title">Have a project that’s stuck?</h2>
 				<p>Tell me what you’re building, how far you’ve gotten and what’s getting in the way.</p>
 				<div class="actions">
-					<a class="primary" href={email}>Email Mark <span aria-hidden="true">→</span></a>
-					<a href={email}>{CONTACT_EMAIL}</a>
+					<a class="primary" href="/contact/">Contact Mark <span aria-hidden="true">→</span></a>
 				</div>
 			</div>
 		</section>
