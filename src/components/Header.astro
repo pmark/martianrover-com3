@@ -1,153 +1,97 @@
 ---
-import { FIELD_NOTES_URL, SITE_TITLE } from '../consts';
+import { CONTACT_EMAIL, SITE_TITLE } from '../consts';
 import RoverMark from './RoverMark.astro';
 
-const path = Astro.url.pathname.replace(/\/+$/, '') || '/';
-const links = [
-	{ href: '/#apps', label: 'Apps' },
-	{ href: '/#web', label: 'Web' },
-	{ href: '/#arcadia', label: 'Arcadia' },
-	{ href: '/releases/', label: 'Releases' },
-	{ href: FIELD_NOTES_URL, label: 'Field Notes', external: true },
-];
-const current = (href: string) => {
-	if (href.includes('#') || href.startsWith('http')) return undefined;
-	const section = href.replace(/\/+$/, '');
-	if (path === section) return 'page';
-	return path.startsWith(`${section}/`) ? 'true' : undefined;
-};
+const home = Astro.url.pathname === '/';
 ---
 
-<header class="site-header">
+<header class:list={['site-header', { home }]}>
 	<div class="bar-inner">
-		<a class="brand" href="/" aria-label={`${SITE_TITLE} home`}>
-			<RoverMark size={30} />
-			<span><span class="tone">Martian</span>Rover</span>
+		<a class="brand" href="/" aria-label={SITE_TITLE + ' home'}>
+			<RoverMark size={36} />
+			<span>MartianRover</span>
 		</a>
 		<nav aria-label="Primary">
-			<ul class="nav-links">
-				{
-					links.map((link) => (
-						<li>
-							<a href={link.href} aria-current={current(link.href)} rel={link.external ? 'noopener' : undefined}>
-								{link.label}
-								{link.external && <span class="ext" aria-hidden="true">↗</span>}
-								{link.external && <span class="sr-only"> (Arcadia’s build log, another site)</span>}
-							</a>
-						</li>
-					))
-				}
-			</ul>
+			<a href="/#consultation">Consultation</a>
+			<a href="/#proof">Proof</a>
+			<a href="/releases/" aria-current={Astro.url.pathname.startsWith('/releases/') ? 'true' : undefined}>Releases</a>
+			<a href="/#field-notes">Field Notes</a>
 		</nav>
-		<a class="header-cta" href="/contact/">Talk to us</a>
+		<a class="header-cta" href={'mailto:' + CONTACT_EMAIL}>
+			Contact Mark
+			<svg width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+				<path d="M4 16 16 4M5 4h11v11"/>
+			</svg>
+		</a>
 	</div>
 </header>
 
 <style>
 	.site-header {
-		position: sticky;
-		top: 0;
-		z-index: 30;
-		padding-top: env(safe-area-inset-top, 0px);
+		position: relative;
+		z-index: 2;
+		padding-block: calc(1.25rem + env(safe-area-inset-top, 0px)) 1.25rem;
 		background: var(--color-surface-raised);
-		border-bottom: 1px solid var(--color-line-subtle);
-		-webkit-backdrop-filter: blur(16px);
-		backdrop-filter: blur(16px);
+		font: 600 1rem/1.3 var(--font-display);
+	}
+	.home {
+		position: absolute;
+		inset: 0 0 auto;
+		color: var(--dusk-ink);
+		background: linear-gradient(var(--dusk-base), transparent);
+		--color-brand-accent: var(--dusk-accent);
+		--color-brand-orbit: var(--dusk-orbit);
+		--color-brand-accent-text: var(--dusk-accent);
+		--color-line-focus: var(--dusk-focus);
+	}
+	.bar-inner, nav, a {
+		display: flex;
+		align-items: center;
 	}
 	.bar-inner {
-		display: flex;
-		align-items: center;
-		gap: var(--space-gap-group);
-		min-height: 4.5rem;
-		width: min(72rem, 100% - 2 * clamp(1rem, 4vw, 2.5rem));
+		width: var(--studio-width);
 		margin-inline: auto;
+		justify-content: space-between;
+		gap: 1rem;
+	}
+	a {
+		min-height: var(--size-target-min);
+		text-decoration: none;
+		gap: 0.55rem;
 	}
 	.brand {
-		display: inline-flex;
-		align-items: center;
-		gap: 0.5rem;
-		min-height: var(--size-target-min);
-		font-family: var(--font-display);
-		font-size: 1.25rem;
+		font-size: 1.45rem;
+		letter-spacing: -0.04em;
 		font-weight: 700;
-		letter-spacing: -0.025em;
-		text-decoration: none;
-		color: var(--color-ink-primary);
 	}
-	nav {
-		flex: 1;
-		min-width: 0;
-		overflow-x: auto;
-		scrollbar-width: none;
-	}
-	.nav-links {
-		display: flex;
-		gap: var(--space-gap-tight);
-		list-style: none;
-		margin: 0;
-		padding: 0;
-	}
-	.nav-links a {
-		display: inline-flex;
-		align-items: center;
-		gap: 0.2em;
-		min-height: var(--size-target-min);
-		padding-inline: 0.7rem;
-		border-radius: var(--radius-control);
-		font-family: var(--font-display);
-		font-size: 0.9375rem;
-		font-weight: 600;
-		white-space: nowrap;
-		text-decoration: none;
-		color: var(--color-ink-secondary);
-		transition: background-color var(--motion-duration-quick) var(--motion-ease-standard);
-	}
-	.nav-links a:hover {
-		color: var(--color-ink-primary);
-		background: var(--color-surface-sunken);
-	}
-	.nav-links a[aria-current] {
-		color: var(--color-brand-accent-text);
-		background: var(--color-brand-accent-soft);
-	}
-	.ext {
-		font-size: 0.8em;
-		opacity: 0.7;
+	nav { gap: clamp(1rem, 3vw, 2.6rem); }
+	nav a:hover, nav a[aria-current] {
+		color: inherit;
+		text-decoration: underline;
+		text-underline-offset: 0.4em;
 	}
 	.header-cta {
-		display: inline-flex;
-		align-items: center;
-		min-height: var(--size-target-min);
-		padding-inline: 1rem;
-		border-radius: var(--radius-round);
-		background: var(--color-brand-accent);
-		color: var(--color-brand-accent-ink);
-		font-family: var(--font-display);
-		font-size: 0.9375rem;
-		font-weight: 700;
-		text-decoration: none;
-		white-space: nowrap;
+		border: 1px solid color-mix(in srgb, currentColor 55%, transparent);
+		padding-inline: 1.05rem;
+		border-radius: var(--studio-radius);
+		font-size: 0.95rem;
 	}
 	.header-cta:hover {
+		background: var(--color-brand-accent);
 		color: var(--color-brand-accent-ink);
-		filter: brightness(1.08);
+		border-color: transparent;
 	}
-
-	/* Phones: brand and the call to action on one row, the links scroll
-	   sideways on a second, so every link stays one tap away. */
-	@media (max-width: 44rem) {
-		.bar-inner {
-			flex-wrap: wrap;
-			gap: 0 var(--space-gap-related);
-			padding-block: 0.25rem;
-		}
-		.brand {
-			flex: 1;
-		}
-		nav {
-			order: 3;
-			flex-basis: 100%;
-			margin-inline: -0.7rem;
-		}
+	.home .header-cta:hover { color: var(--dusk-base); }
+	@media (max-width: 49rem) {
+		.site-header { padding-block: calc(0.8rem + env(safe-area-inset-top, 0px)) 0; }
+		.bar-inner { flex-wrap: wrap; gap: 0.25rem; }
+		nav { order: 3; flex: 1 0 100%; justify-content: space-between; gap: 0.25rem; font-size: 0.9rem; }
+		.brand { font-size: 1.15rem; gap: 0.35rem; }
+		.brand :global(svg) { width: 29px; }
+		.header-cta { padding-inline: 0.65rem; font-size: 0.86rem; }
+	}
+	@media (max-width: 22rem) {
+		.header-cta svg { display: none; }
+		nav { font-size: 0.8rem; }
 	}
 </style>

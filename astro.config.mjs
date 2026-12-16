@@ -10,6 +10,7 @@ import { defineConfig } from 'astro/config';
   (privacy_policy.html/index.html), so this moves it to the exact filename.
 */
 const exactHtmlPaths = ['midi-opener/privacy_policy.html'];
+/** @type {import('astro').AstroIntegration} */
 const keepExactHtmlPaths = {
 	name: 'keep-exact-html-paths',
 	hooks: {

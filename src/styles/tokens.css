@@ -124,3 +124,22 @@
 	color-scheme: dark;
 }
 
+
+/* Studio homepage and shared navigation. The panorama stays at dusk in both themes. */
+:root {
+	--studio-width: min(75rem, 86%);
+	--studio-radius: 0.5rem;
+	--studio-section: clamp(3.5rem, 6vw, 6rem);
+	--studio-title: clamp(2.15rem, 3.65vw, 3.5rem);
+	--studio-tint: light-dark(#f3f0ea, #151827);
+	--dusk-base: #080b15;
+	--dusk-ink: #fffaf5;
+	--dusk-secondary: #ede7e4;
+	--dusk-accent: #ff895a;
+	--dusk-button: #ff7947;
+	--dusk-orbit: #92bfff;
+	--dusk-focus: #a6d9ff;
+}
+@media (max-width: 60rem) {
+	:root { --studio-width: 90%; }
+}

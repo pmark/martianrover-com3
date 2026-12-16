@@ -1,118 +1,165 @@
 ---
 import { getCollection } from 'astro:content';
 import AppFeature from '../components/AppFeature.astro';
-import SiteCard from '../components/SiteCard.astro';
 import ReleaseRoute from '../components/ReleaseRoute.astro';
-import { CONTACT_EMAIL, FIELD_NOTES_URL, MISSION_CONTROL_URL, SITE_DESCRIPTION } from '../consts';
+import { CONTACT_EMAIL, FIELD_NOTES_FEED, FIELD_NOTES_URL, SITE_DESCRIPTION } from '../consts';
 import { products } from '../data/products';
+import { recentNotes } from '../lib/field-notes';
 import Base from '../layouts/Base.astro';
+import '../styles/studio.css';
 
 const apps = products.filter((p) => p.kind === 'ios');
-const sites = products.filter((p) => (p.kind === 'web' || p.kind === 'platform') && p.slug !== 'martianrover-com');
+const sites = products.filter((p) => p.preview);
 const latest = (await getCollection('releases', ({ data }) => !data.draft))
 	.sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf())
 	.slice(0, 3);
+const notes = await recentNotes();
+const fmt = new Intl.DateTimeFormat('en-US', { year: 'numeric', month: 'short', day: 'numeric', timeZone: 'UTC' });
+const email = 'mailto:' + CONTACT_EMAIL;
+const panorama = '/martian-dusk.webp';
 ---
 
-<Base title="MartianRover · mobile apps, websites and Arcadia" description={SITE_DESCRIPTION} panels>
-	<div class="surfaces">
-		<section class="surface glass hero" aria-labelledby="hero-title">
-			<p class="eyebrow">MartianRover · software studio</p>
-			<h1 id="hero-title">Mobile apps, websites and <span class="tone">Arcadia</span>, from one small studio.</h1>
-			<p class="lede">
-				MartianRover designs and builds its own products, and helps teams plan and ship theirs, from a native
-				iPhone app to a web platform.
-			</p>
-			<div class="btn-row">
-				<a class="btn" href="#apps">See what we make</a>
-				<a class="btn btn-secondary" href="/contact/">Start a project</a>
+<Base title="MartianRover · Helping you ship software built with AI" description={SITE_DESCRIPTION} studio>
+	<Fragment slot="head">
+		<meta property="og:image" content={new URL(panorama, Astro.site).href} />
+		<meta property="og:image:alt" content="A rover overlooking a Martian valley at sunset" />
+	</Fragment>
+	<div class="studio">
+		<section class="intro" aria-labelledby="hero-title">
+			<img class="panorama" src={panorama} width="1881" height="836" fetchpriority="high" alt="" />
+			<div class="measure">
+				<p class="kicker">Independent software studio</p>
+				<h1 id="hero-title">Let’s get your<br />software <span>shipped.</span></h1>
+				<p class="pitch">
+					You’ve built an app or website with AI coding agents. I help individuals and small teams figure out what works,
+					fix what’s stuck, and ship software they can maintain.
+				</p>
+				<div class="actions">
+					<a class="primary" href={email}>Talk about your project <span aria-hidden="true">→</span></a>
+					<a class="secondary" href="#proof">See what I’ve shipped <span aria-hidden="true">↓</span></a>
+				</div>
 			</div>
 		</section>
 
-		<section class="surface glass" id="apps" aria-labelledby="apps-title">
-			<p class="eyebrow">iOS apps</p>
-			<h2 id="apps-title">Made for practice</h2>
-			<p class="lede prose">Two apps for musicians and dancers, for iPhone and iPad.</p>
-			{apps.map((app) => <AppFeature app={app} />)}
-		</section>
-
-		<section class="surface glass" id="web" aria-labelledby="web-title">
-			<p class="eyebrow">On the web</p>
-			<h2 id="web-title">Sites we’ve launched</h2>
-			<div class="site-grid">
-				{sites.map((site) => <SiteCard site={site} />)}
+		<section id="consultation" aria-labelledby="help-title">
+			<div class="measure">
+				<p class="kicker">Consultation</p>
+				<div class="introduction">
+					<h2 id="help-title">How I can help</h2>
+					<p>I’m Mark, the developer behind <a href="/midi-opener/">MIDI Opener</a> and <a href="/choreoloop/">Choreoloop</a>. I work alongside you in your own setup, using Arcadia to keep track of the work.</p>
+				</div>
+				<div class="columns stages">
+					<article>
+						<h3>
+							<svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="13" cy="13" r="9"/><path d="m20 20 8 8M9 13a4 4 0 0 1 4-4"/></svg>
+							Recover
+						</h3>
+						<p>I’ll run the project with you, inspect the code and compare what works with what you meant to build. You’ll get a local Arcadia workspace and a short list of fixes for the next release.</p>
+					</article>
+					<article>
+						<h3>
+							<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M10 19C13 10 20 4 29 3c-1 9-7 16-16 19zM14 12l-6 1-5 6h7m10-1-1 6-6 5v-7M8 23q-4 0-5 6 6-1 6-5"/><circle cx="21" cy="11" r="2.5"/></svg>
+							Release
+						</h3>
+						<p>We’ll give planning and coding agents separate jobs, then make the build and tests repeatable. I’ll help clear the blockers and put a checklist in your hands. You decide when to release.</p>
+					</article>
+					<article>
+						<h3>
+							<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 29v-8C16 9 7 12 3 10c0 9 5 13 13 12m0-4C15 7 21 4 29 3c0 8-3 14-13 15M9 29h14"/></svg>
+							Grow
+						</h3>
+						<p>We’ll plan maintenance alongside new features and automate recurring chores. A weekly update and a project log show what changed, why it changed and where you want to go next.</p>
+					</article>
+				</div>
 			</div>
 		</section>
 
-		<section class="surface glass" id="arcadia" aria-labelledby="arcadia-title">
-			<p class="eyebrow">Our platform</p>
-			<h2 id="arcadia-title">Arcadia <span class="tone">Mission Control</span></h2>
-			<p class="lede prose">
-				Running Claude Code, Codex or OpenCode on real projects? Arcadia decides what they build next, stops for
-				your approval, and checks the work.
-			</p>
-			<div class="btn-row">
-				<a class="btn" href={MISSION_CONTROL_URL}>Visit Mission Control</a>
-				<a class="btn btn-secondary" href={FIELD_NOTES_URL}>Read Field Notes</a>
+		<section id="proof" aria-labelledby="proof-title">
+			<div class="measure">
+				<p class="kicker">Proof</p>
+				<h2 id="proof-title">Software I’ve shipped</h2>
+				<div id="apps">
+					{apps.map((app) => <AppFeature app={app} />)}
+				</div>
+				<div id="web" class="columns">
+					{sites.map((site) => (
+						<article>
+							<h3>
+								<a href={site.url}>
+									<img src={site.preview} alt="" width="960" height="504" loading="lazy" decoding="async" />
+									{site.name} <span aria-hidden="true">↗</span>
+								</a>
+							</h3>
+							<p>{site.tagline}</p>
+						</article>
+					))}
+				</div>
 			</div>
-			<p class="btn-note">Field Notes is Arcadia’s build log: what shipped, what broke, what is next.</p>
 		</section>
 
-		{
-			latest.length > 0 && (
-				<section class="surface glass" id="releases" aria-labelledby="releases-title">
-					<p class="eyebrow">Releases</p>
-					<h2 id="releases-title">What changed lately</h2>
-					<ReleaseRoute releases={latest} />
-					<div class="btn-row">
-						<a class="btn btn-secondary" href="/releases/">All releases</a>
-						<a class="btn btn-secondary" href="/releases/rss.xml">RSS feed</a>
+		<section id="arcadia" aria-labelledby="arcadia-title">
+			<div class="measure split">
+				<div>
+					<p class="kicker">How I work</p>
+					<h2 id="arcadia-title">What can you safely delegate?</h2>
+					<p>Arcadia is the open-source system I use to coordinate coding agents. It keeps your goals, decisions and progress on your computer. When you start a new session, you can see where the last one ended.</p>
+					<p>We give each agent a specific task and a way to check it. I use scripts for repeatable work and try local AI before paid models. Important decisions pause for your review.</p>
+					<p>You own the software, keep your tools and have the final say.</p>
+					<a class="more" href="https://github.com/pmark/arcadia">Explore Arcadia on GitHub ↗</a>
+				</div>
+				<aside aria-labelledby="example">
+					<p class="eyebrow">Illustrative workflow</p>
+					<h3 id="example">Does the exported mix sound right?</h3>
+					<p>Take the <a href="/releases/2026-10-22-midi-opener-5-7/">MIDI Opener 5.7 volume fix</a>. Here’s how I’d check a change like that with Arcadia.</p>
+					<dl>
+						<dt>Plan</dt><dd>Pick a test song and specify the expected volume for each track.</dd>
+						<dt>Build and test</dt><dd>Build the app, run the export test and save the audio alongside the test results.</dd>
+						<dt>Requires Review</dt><dd>Listen to the mix, review the results and decide whether to release.</dd>
+					</dl>
+				</aside>
+			</div>
+		</section>
+
+		<div class="journal">
+			<div class="measure split">
+				<section id="releases" aria-labelledby="releases-title">
+					<h2 id="releases-title">Releases</h2>
+					{latest.length > 0 && <ReleaseRoute releases={latest} />}
+					<div class="actions">
+						<a class="more" href="/releases/">All releases →</a>
+						<a href="/releases/rss.xml">Release RSS</a>
 					</div>
 				</section>
-			)
-		}
-
-		<section class="surface glass" id="contact" aria-labelledby="contact-title">
-			<p class="eyebrow">Work with us</p>
-			<h2 id="contact-title">Have a project in mind?</h2>
-			<div class="ideas ideas-2">
-				<div class="idea">
-					<h3>Software consultation</h3>
-					<p>Refine the idea, plan the work, and choose the right stack before anything is built.</p>
-				</div>
-				<div class="idea">
-					<h3>Mobile apps</h3>
-					<p>Native mobile apps built to feel fast and simple.</p>
-				</div>
-				<div class="idea">
-					<h3>Websites and web apps</h3>
-					<p>Responsive sites and platforms, from a launch page to a working product.</p>
-				</div>
+				<section id="field-notes" aria-labelledby="notes-title">
+					<h2 id="notes-title">Field Notes</h2>
+					{notes.length ? (
+						<ol class="notes">
+							{notes.map((note) => (
+								<li>
+									<time datetime={note.date.toISOString()}>{fmt.format(note.date)}</time>
+									<h3><a href={note.url}>{note.title}</a></h3>
+								</li>
+							))}
+						</ol>
+					) : <p>Read Arcadia’s build log for the latest engineering decisions, fixes and lessons.</p>}
+					<div class="actions">
+						<a class="more" href={FIELD_NOTES_URL}>All Field Notes ↗</a>
+						<a href={FIELD_NOTES_FEED}>Atom feed</a>
+					</div>
+				</section>
 			</div>
-			<div class="btn-row">
-				<a class="btn" href="/contact/?topic=consultation">Tell us about it</a>
-				<a class="btn btn-secondary" href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>
+		</div>
+
+		<section id="contact" aria-labelledby="contact-title">
+			<div class="measure">
+				<p class="kicker">Get in touch</p>
+				<h2 id="contact-title">Have a project that’s stuck?</h2>
+				<p>Tell me what you’re building, how far you’ve gotten and what’s getting in the way.</p>
+				<div class="actions">
+					<a class="primary" href={email}>Email Mark <span aria-hidden="true">→</span></a>
+					<a href={email}>{CONTACT_EMAIL}</a>
+				</div>
 			</div>
 		</section>
 	</div>
 </Base>
-
-<style>
-	.site-grid {
-		display: grid;
-		gap: var(--space-gap-group);
-		margin-top: var(--space-gap-group);
-	}
-	@media (min-width: 48rem) {
-		.site-grid {
-			grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
-		}
-	}
-	.hero h1 {
-		font-size: clamp(2.1rem, 7vw, 3.6rem);
-		max-width: 18ch;
-	}
-	.hero .lede {
-		max-width: 36rem;
-	}
-</style>

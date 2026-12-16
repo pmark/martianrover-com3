@@ -146,7 +146,7 @@
 	let lastY = scrolled();
 	let lastT = performance.now();
 	let vel = 0;
-	function drawStars(force = false) {
+	function drawStars() {
 		if (!starCanvas || !sctx) return;
 		const still = reduceMotion.matches;
 		const y0 = scrolled();
@@ -264,7 +264,7 @@
 		publish();
 		if (reduceMotion.matches) {
 			draw();
-			drawStars(true);
+			drawStars();
 		}
 	};
 	const start = () => {
@@ -286,7 +286,7 @@
 	function redraw() {
 		publish();
 		draw();
-		drawStars(true);
+		drawStars();
 	}
 	addEventListener('hashchange', redraw);
 	document.addEventListener('visibilitychange', () => (document.hidden ? stop() : (redraw(), start())));

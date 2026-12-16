@@ -1,7 +1,7 @@
 ---
 import '../styles/tokens.css';
 import '../styles/global.css';
-import { SITE_TITLE } from '../consts';
+import { FIELD_NOTES_FEED, SITE_TITLE } from '../consts';
 
 interface Props {
 	title: string;
@@ -24,6 +24,7 @@ const canonicalURL = new URL(Astro.url.pathname, Astro.site);
 <link rel="canonical" href={canonicalURL} />
 <link rel="sitemap" href="/sitemap-index.xml" />
 <link rel="alternate" type="application/rss+xml" title={`${SITE_TITLE} releases`} href="/releases/rss.xml" />
+<link rel="alternate" type="application/atom+xml" title="Arcadia Field Notes" href={FIELD_NOTES_FEED} />
 
 <title>{title}</title>
 <meta name="description" content={description} />
@@ -34,6 +35,6 @@ const canonicalURL = new URL(Astro.url.pathname, Astro.site);
 <meta property="og:url" content={canonicalURL} />
 <meta property="og:title" content={title} />
 <meta property="og:description" content={description} />
-<meta name="twitter:card" content="summary" />
+<meta name="twitter:card" content={Astro.url.pathname === '/' ? 'summary_large_image' : 'summary'} />
 
 <slot />
