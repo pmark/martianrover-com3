@@ -1,0 +1,15 @@
+{
+  "accountTag": "REPLACE_WITH_CLOUDFLARE_ACCOUNT_ID",
+  "dataset": "site_events",
+  "tokenKeychainService": "com.martianrover.site-analytics",
+  "sites": [
+    {
+      "key": "martianrover",
+      "name": "MartianRover",
+      "url": "https://martianrover.com/",
+      "siteTag": "REPLACE_WITH_WEB_ANALYTICS_SITE_TAG",
+      "ownHosts": ["martianrover.com", "www.martianrover.com"],
+      "events": true
+    }
+  ]
+}

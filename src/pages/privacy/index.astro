@@ -1,13 +1,14 @@
 ---
 import Base from '../../layouts/Base.astro';
+import { WEB_ANALYTICS_TOKEN, BROWSER_EVENTS_ENABLED } from '../../analytics-settings';
 ---
 
-<Base title="Privacy · MartianRover" description="What martianrover.com collects: only what you send through the contact form.">
+<Base title="Privacy · MartianRover" description="How martianrover.com handles site usage and contact messages.">
 	<div class="wrap">
 		<p class="eyebrow">Privacy</p>
 		<h1>This site’s privacy</h1>
 		<p>
-			martianrover.com has no accounts, no analytics and no advertising, and it sets no cookies. Your theme choice and
+			martianrover.com has no accounts or advertising, and it sets no cookies. Your theme choice and
 			the sky’s position are kept in your own browser’s storage and never leave it.
 		</p>
 		<h2>The contact form</h2>
@@ -15,6 +16,14 @@ import Base from '../../layouts/Base.astro';
 			When you send the <a href="/contact/">contact form</a>, we receive the topic, your name, your email address and your
 			message. They are stored in our Cloudflare database and emailed to us so we can reply. We use them only to answer
 			you, never for marketing, and we don’t share or sell them. Ask us and we’ll delete them.
+		</p>
+		<h2>Site measurement</h2>
+		{WEB_ANALYTICS_TOKEN && (
+			<p>We use Cloudflare Web Analytics to measure visits, pages read and referring sites.</p>
+		)}
+		<p>
+			{BROWSER_EVENTS_ENABLED ? 'We count App Store link clicks by app and ' : 'We count '}
+			accepted contact submissions by topic. Those counts contain no name, email address or message.
 		</p>
 		<h2>Hosting</h2>
 		<p>
