@@ -1,16 +1,22 @@
 ---
 import '../styles/tokens.css';
 import '../styles/global.css';
-import { SITE_TITLE } from '../consts';
+import { safeJson, siteSchema } from '../lib/seo';
+import { FIELD_NOTES_FEED, SITE_TITLE } from '../consts';
 
 interface Props {
 	title: string;
 	description: string;
-	article?: { published: Date };
+	article?: { published: Date; headline?: string };
+	image?: { src: string; alt: string };
+	noindex?: boolean;
 }
 
-const { title, description, article } = Astro.props;
-const canonicalURL = new URL(Astro.url.pathname, Astro.site);
+const { title, description, article, image, noindex = false } = Astro.props;
+const canonicalURL = new URL(Astro.url.pathname.replace(/(\.html)\/$/, '$1'), Astro.site);
+const preview = new URL(image?.src ?? '/martian-dusk.webp', Astro.site);
+const previewAlt = image?.alt ?? 'Twin rover tracks winding toward the horizon across Mars at dusk';
+const schema = siteSchema(canonicalURL, title, description, article?.published, article?.headline);
 ---
 
 <meta charset="utf-8" />
@@ -24,6 +30,7 @@ const canonicalURL = new URL(Astro.url.pathname, Astro.site);
 <link rel="canonical" href={canonicalURL} />
 <link rel="sitemap" href="/sitemap-index.xml" />
 <link rel="alternate" type="application/rss+xml" title={`${SITE_TITLE} releases`} href="/releases/rss.xml" />
+<link rel="alternate" type="application/atom+xml" title="Arcadia Field Notes" href={FIELD_NOTES_FEED} />
 
 <title>{title}</title>
 <meta name="description" content={description} />
@@ -34,6 +41,12 @@ const canonicalURL = new URL(Astro.url.pathname, Astro.site);
 <meta property="og:url" content={canonicalURL} />
 <meta property="og:title" content={title} />
 <meta property="og:description" content={description} />
-<meta name="twitter:card" content="summary" />
+<meta property="og:image" content={preview.href} />
+<meta property="og:image:alt" content={previewAlt} />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:image" content={preview.href} />
+<meta name="twitter:image:alt" content={previewAlt} />
+{noindex && <meta name="robots" content="noindex" />}
+<script type="application/ld+json" set:html={safeJson(schema)} />
 
 <slot />

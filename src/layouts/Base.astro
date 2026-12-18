@@ -9,13 +9,14 @@ import { PRODUCTION_HOSTS, WEB_ANALYTICS_TOKEN } from '../consts';
 interface Props {
 	title: string;
 	description: string;
-	article?: { published: Date };
-	/** Pages that build their own panels (home) opt in; every other page's
-	 * content sits in one panel over the sky so its text keeps its contrast. */
-	panels?: boolean;
+	article?: { published: Date; headline?: string };
+	image?: { src: string; alt: string };
+	noindex?: boolean;
+	/** The studio homepage has its own panorama and section backgrounds. */
+	studio?: boolean;
 }
 
-const { title, description, article, panels = false } = Astro.props;
+const { title, description, article, image, noindex, studio = false } = Astro.props;
 ---
 
 <!doctype html>
@@ -34,17 +35,17 @@ const { title, description, article, panels = false } = Astro.props;
 				if (sky) for (const [name, value] of Object.entries(sky)) document.documentElement.style.setProperty(name, String(value));
 			} catch {}
 		</script>
-		<BaseHead title={title} description={description} article={article}>
+		<BaseHead title={title} description={description} article={article} image={image} noindex={noindex}>
 			<slot name="head" />
 		</BaseHead>
 	</head>
-	<body class="has-sky">
-		<Backdrop />
+	<body class:list={{ 'has-sky': !studio }}>
+		{!studio && <Backdrop />}
 		<a class="skip-link" href="#main">Skip to content</a>
 		<Header />
 		<main id="main">
 			{
-				panels ? (
+				studio ? (
 					<slot />
 				) : (
 					<div class="surfaces">

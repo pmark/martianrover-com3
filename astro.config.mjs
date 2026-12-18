@@ -10,6 +10,7 @@ import { defineConfig } from 'astro/config';
   (privacy_policy.html/index.html), so this moves it to the exact filename.
 */
 const exactHtmlPaths = ['midi-opener/privacy_policy.html'];
+/** @type {import('astro').AstroIntegration} */
 const keepExactHtmlPaths = {
 	name: 'keep-exact-html-paths',
 	hooks: {
@@ -33,6 +34,7 @@ export default defineConfig({
 	integrations: [
 		sitemap({
 			serialize(item) {
+				if (/\/(contact\/thanks|404)\/?$/.test(new URL(item.url).pathname)) return undefined;
 				for (const path of exactHtmlPaths) item.url = item.url.replace(`${path}/`, path);
 				return item;
 			},

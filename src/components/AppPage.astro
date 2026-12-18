@@ -6,7 +6,7 @@
   form with this app preselected.
 */
 import { getCollection } from 'astro:content';
-import { CONTACT_EMAIL } from '../consts';
+import { organizationId, safeJson } from '../lib/seo';
 import type { Product } from '../data/products';
 import Base from '../layouts/Base.astro';
 import AppFeature from './AppFeature.astro';
@@ -39,7 +39,7 @@ const jsonLd = {
 	screenshot: app.screenshots?.map((s) => new URL(s.src, site).toString()),
 	featureList: features,
 	offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
-	publisher: { '@type': 'Organization', name: 'MartianRover, LLC', url: site.toString() },
+	publisher: { '@id': organizationId },
 };
 const shots = app.screenshots ?? [];
 const heroShots = [shots.find((s) => s.device === 'ipad'), shots.find((s) => s.device === 'iphone')];
@@ -49,8 +49,8 @@ const moreIphone = more.filter((s) => s.device === 'iphone');
 const contactHref = `/contact/?topic=${app.slug}`;
 ---
 
-<Base title={title} description={description}>
-	<script slot="head" type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
+<Base title={title} description={description} image={app.screenshots?.[0] ? { src: app.screenshots[0].src, alt: app.screenshots[0].alt } : undefined}>
+	<script slot="head" type="application/ld+json" set:html={safeJson(jsonLd)} />
 	<div class="wrap app-page">
 		<p class="eyebrow"><a href="/#apps">MartianRover apps</a> · Free on iPhone and iPad</p>
 		<AppFeature app={app} heading="h1" showPageLink={false} />
@@ -94,14 +94,7 @@ const contactHref = `/contact/?topic=${app.slug}`;
 				<a class="btn" href={contactHref}>Contact {app.name} support</a>
 				{app.url && <a class="btn btn-secondary" href={app.url} data-track={`app_store_click:${app.slug}`}>Get {app.name}</a>}
 			</div>
-			<p class="btn-note">
-				Or email <a href={`mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent(app.name)}`}>{CONTACT_EMAIL}</a>
-				{app.privacy && (
-					<>
-						{' '}· <a href={app.privacy}>Privacy policy</a>
-					</>
-				)}
-			</p>
+			{app.privacy && <p class="btn-note"><a href={app.privacy}>Privacy policy</a></p>}
 		</section>
 	</div>
 </Base>

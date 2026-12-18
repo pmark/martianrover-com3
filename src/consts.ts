@@ -1,9 +1,9 @@
 export const SITE_TITLE = 'MartianRover';
 export const ORG_NAME = 'MartianRover, LLC';
 export const SITE_DESCRIPTION =
-	'MartianRover makes mobile apps, websites and Arcadia Mission Control, and helps teams build theirs.';
-export const CONTACT_EMAIL = 'mark@martianrover.com';
+	'AI software consulting for individuals and small teams building apps and websites with coding agents. Recover, ship and maintain your project with MartianRover.';
 export const FIELD_NOTES_URL = 'https://pmark.github.io/arcadia/';
+export const FIELD_NOTES_FEED = FIELD_NOTES_URL + 'feed.xml';
 export const MISSION_CONTROL_URL = 'https://arcadiamissioncontrol.com';
 
 /*
