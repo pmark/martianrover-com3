@@ -17,6 +17,11 @@ import { WEB_ANALYTICS_TOKEN, BROWSER_EVENTS_ENABLED } from '../../analytics-set
 			message. They are stored in our Cloudflare database and emailed to us so we can reply. We use them only to answer
 			you, never for marketing, and we don’t share or sell them. Ask us and we’ll delete them.
 		</p>
+		<p>
+			To keep out spam, the contact page runs Cloudflare Turnstile, which looks at signals from your browser and your IP
+			address to tell people from bots. Cloudflare handles that check; we receive only whether it passed. See
+			<a href="https://www.cloudflare.com/turnstile-privacy-policy/">Cloudflare’s Turnstile privacy terms</a>.
+		</p>
 		<h2>Site measurement</h2>
 		{WEB_ANALYTICS_TOKEN && (
 			<p>We use Cloudflare Web Analytics to measure visits, pages read and referring sites.</p>
