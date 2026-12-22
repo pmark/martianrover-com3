@@ -78,13 +78,17 @@ const groups = ['Services', 'Products', 'Other'] as const;
 
 	// /contact/?topic=midi-opener preselects the topic.
 	const wanted = new URLSearchParams(location.search).get('topic');
-	if (topic && wanted && [...topic.options].some((o) => o.value === wanted)) topic.value = wanted;
+	const preselect = () => {
+		if (topic && wanted && [...topic.options].some((o) => o.value === wanted)) topic.value = wanted;
+	};
+	preselect();
 
 	// Cloudflare Turnstile. It adds a hidden cf-turnstile-response field to the
 	// form, which the Worker verifies. A token works once and is renewed on expiry.
 	const checkBox = form?.querySelector<HTMLElement>('.bot-check');
 	const turnstile = () => (window as unknown as { turnstile?: Turnstile }).turnstile;
 	let widget: string | undefined;
+	let checkFailed = false;
 	if (checkBox) {
 		const script = document.createElement('script');
 		script.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
@@ -94,7 +98,12 @@ const groups = ['Services', 'Products', 'Other'] as const;
 			widget = turnstile()?.render(checkBox, {
 				sitekey: local ? TURNSTILE_TEST_SITE_KEY : TURNSTILE_SITE_KEY,
 				theme: document.documentElement.dataset.theme ?? 'auto',
-				size: 'flexible',
+				// The flexible size needs 300px; the smallest phones have less.
+				size: checkBox.clientWidth < 300 ? 'compact' : 'flexible',
+				callback: () => (checkFailed = false),
+				'error-callback': () => {
+					checkFailed = true;
+				},
 			});
 		};
 		document.head.append(script);
@@ -112,9 +121,9 @@ const groups = ['Services', 'Products', 'Other'] as const;
 				return;
 			}
 			if (!widget || !turnstile()?.getResponse(widget)) {
-				status.textContent = widget
+				status.textContent = widget && !checkFailed
 					? 'Please wait for the spam check above to finish, then send again.'
-					: 'The spam check hasn’t loaded. Wait a moment or reload the page, or email us directly.';
+					: 'The spam check couldn’t finish. Wait a moment or reload the page, or email us directly.';
 				status.dataset.state = 'error';
 				return;
 			}
@@ -127,7 +136,7 @@ const groups = ['Services', 'Products', 'Other'] as const;
 				const body = await res.json().catch(() => ({}));
 				if (!res.ok) throw new Error(body.error || 'Something went wrong.');
 				form.reset();
-				if (topic && wanted) topic.value = wanted;
+				preselect();
 				status.dataset.state = 'ok';
 				status.textContent = 'Thanks, your message is on its way. I’ll reply by email.';
 			} catch (error) {
