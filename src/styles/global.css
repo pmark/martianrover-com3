@@ -425,7 +425,8 @@ section:not(.surface):first-of-type {
 	align-items: center;
 	justify-content: space-between;
 	flex-wrap: wrap;
-	gap: 0.75rem 1.5rem;
+	gap: 0.75rem 1rem;
+	margin-top: 0.5rem;
 }
 
 .footer-row p {
@@ -436,6 +437,7 @@ section:not(.surface):first-of-type {
 .footer-links {
 	display: flex;
 	flex-wrap: wrap;
+	gap: 0 1.25rem;
 	margin: 0;
 	padding: 0;
 	list-style: none;
@@ -446,11 +448,6 @@ section:not(.surface):first-of-type {
 	display: inline-flex;
 	align-items: center;
 	min-height: var(--size-target-min);
-}
-
-.footer-links li:not(:last-child)::after {
-	content: '·' / '';
-	margin-inline: 0.5rem;
 }
 
 .theme-switch {

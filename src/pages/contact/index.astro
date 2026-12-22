@@ -72,6 +72,7 @@ const messageHint = (t: (typeof contactTopics)[number]) => {
 				<button class="btn" type="submit">Send message</button>
 			</div>
 			<p class="form-status" role="status" aria-live="polite"></p>
+			<p class="sr-only sending-note" role="status"></p>
 			<p class="btn-note">See the <a href="/privacy/">privacy policy</a> for what we keep.</p>
 		</form>
 	</div>
@@ -203,6 +204,8 @@ const messageHint = (t: (typeof contactTopics)[number]) => {
 			button.style.minWidth = on ? `${button.offsetWidth}px` : '';
 			button.setAttribute('aria-disabled', String(on));
 			button.textContent = on ? 'Sending…' : buttonLabel;
+			// A changed button label isn't reliably read out, so say it here too.
+			form.querySelector('.sending-note')!.textContent = on ? 'Sending' : '';
 			sending = on;
 		};
 		const showProblem = (message: string) => {
@@ -387,6 +390,10 @@ const messageHint = (t: (typeof contactTopics)[number]) => {
 		overflow: hidden;
 	}
 	/* Takes no space, not even the form's gap, until the check needs the visitor. */
+	/* Turnstile's wide box needs 300px; a 375px phone leaves 298. */
+	.bot-check {
+		margin-inline: -1px;
+	}
 	.bot-check:not(.is-shown) {
 		height: 0;
 		margin-bottom: calc(-1 * var(--space-gap-group));
