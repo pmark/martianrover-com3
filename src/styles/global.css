@@ -433,6 +433,26 @@ section:not(.surface):first-of-type {
 }
 
 /* On the ground, so its colors are the ground's, not the scheme's. */
+.footer-links {
+	display: flex;
+	flex-wrap: wrap;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.footer-links li,
+.footer-links a {
+	display: inline-flex;
+	align-items: center;
+	min-height: var(--size-target-min);
+}
+
+.footer-links li:not(:last-child)::after {
+	content: '·' / '';
+	margin-inline: 0.5rem;
+}
+
 .theme-switch {
 	display: inline-flex;
 	padding: 3px;
@@ -445,8 +465,8 @@ section:not(.surface):first-of-type {
 .theme-switch button {
 	display: grid;
 	place-items: center;
-	width: 2.25rem;
-	height: 2rem;
+	width: var(--size-target-min);
+	height: var(--size-target-min);
 	border: 0;
 	border-radius: 999px;
 	background: transparent;

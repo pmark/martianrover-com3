@@ -1,33 +1,44 @@
 ---
-import { contactTopics } from '../../data/products';
+import { contactTopics, productBySlug } from '../../data/products';
 import Base from '../../layouts/Base.astro';
 
 const groups = ['Services', 'Products', 'Other'] as const;
+
+/** What helps us answer, shown under the message once a topic is chosen. */
+const messageHint = (t: (typeof contactTopics)[number]) => {
+	if (t.group === 'Services') return 'What are you building, what works today, and what’s in the way?';
+	if (productBySlug(t.slug)?.kind === 'ios') return 'Which device and iOS version are you on, and what happened?';
+	return undefined;
+};
 ---
 
 <Base title="Contact MartianRover · support and new projects" description="Get support for MIDI Opener, Choreoloop, Arcadia Mission Control or Number Trek, or talk to Mark about your software project.">
 	<div class="wrap">
 		<p class="eyebrow">Contact</p>
-		<h1>Contact <span class="tone">Mark</span></h1>
-		<p class="lede">Tell me about your project, ask a question or get help with an app. Choose a topic and your message will come straight to me.</p>
+		<h1>How can I <span class="tone">help?</span></h1>
+		<p class="lede">Tell me what you’re building and what’s in the way. If you need help with an app, choose it below.</p>
 
 		<!-- The Turnstile bot check needs JavaScript, so the form does too. The server verifies the check on every message. -->
 		<form class="contact-form" method="post" action="/api/contact" novalidate>
+			<p class="hint">All fields are required.</p>
 			<div class="field">
 				<label for="topic">Topic</label>
-				<select id="topic" name="topic" required aria-describedby="topic-error">
-					{
-						groups.map((group) => (
-							<optgroup label={group}>
-								{contactTopics
-									.filter((t) => t.group === group)
-									.map((t) => (
-										<option value={t.slug}>{t.name}</option>
-									))}
-							</optgroup>
-						))
-					}
-				</select>
+				<div class="select">
+					<select id="topic" name="topic" required aria-describedby="topic-error">
+						<option value="">Choose a topic</option>
+						{
+							groups.map((group) => (
+								<optgroup label={group}>
+									{contactTopics
+										.filter((t) => t.group === group)
+										.map((t) => (
+											<option value={t.slug} data-hint={messageHint(t)}>{t.name}</option>
+										))}
+								</optgroup>
+							))
+						}
+					</select>
+				</div>
 				<p class="field-error" id="topic-error" hidden></p>
 			</div>
 			<div class="field-row">
@@ -47,7 +58,7 @@ const groups = ['Services', 'Products', 'Other'] as const;
 				<label for="message">Message</label>
 				<textarea id="message" name="message" rows="7" required minlength="10" maxlength="5000" aria-describedby="message-error message-hint"></textarea>
 				<p class="field-error" id="message-error" hidden></p>
-				<p class="hint" id="message-hint">For an app problem, say which device and iOS version you’re on.</p>
+				<p class="hint" id="message-hint" hidden></p>
 			</div>
 			<!-- Left empty by people; bots that fill every field are ignored. -->
 			<div class="hp" aria-hidden="true">
@@ -57,10 +68,10 @@ const groups = ['Services', 'Products', 'Other'] as const;
 			<input type="hidden" name="started" value="" />
 			<div class="bot-check"></div>
 			<noscript><p class="hint">This form needs JavaScript for its spam check. Please turn it on to send a message.</p></noscript>
-			<p class="form-status" role="status" aria-live="polite"></p>
 			<div class="btn-row">
 				<button class="btn" type="submit">Send message</button>
 			</div>
+			<p class="form-status" role="status" aria-live="polite"></p>
 			<p class="btn-note">See the <a href="/privacy/">privacy policy</a> for what we keep.</p>
 		</form>
 	</div>
@@ -85,7 +96,15 @@ const groups = ['Services', 'Products', 'Other'] as const;
 	const preselect = () => {
 		if (topic && wanted && [...topic.options].some((o) => o.value === wanted)) topic.value = wanted;
 	};
+	const messageHint = form?.querySelector<HTMLElement>('#message-hint');
+	const updateHint = () => {
+		if (!topic || !messageHint) return;
+		messageHint.textContent = topic.selectedOptions[0]?.dataset.hint ?? '';
+		messageHint.hidden = !messageHint.textContent;
+	};
 	preselect();
+	updateHint();
+	topic?.addEventListener('change', updateHint);
 
 	// Cloudflare Turnstile. It adds a hidden cf-turnstile-response field to the
 	// form, which the Worker verifies. A token works once and is renewed on expiry.
@@ -122,6 +141,7 @@ const groups = ['Services', 'Products', 'Other'] as const;
 				size: checkBox.clientWidth < 300 ? 'compact' : 'flexible',
 				appearance: 'interaction-only',
 				callback: () => {
+					if (needsVisitor && status) status.textContent = '';
 					checkFailed = needsVisitor = false;
 				},
 				'before-interactive-callback': () => {
@@ -159,7 +179,11 @@ const groups = ['Services', 'Products', 'Other'] as const;
 			if (!first) return;
 			control(first).focus({ preventScroll: true });
 			// On a phone the keyboard covers the lower half, so bring the label to the top.
-			control(first).closest('.field')!.scrollIntoView({ block: matchMedia('(min-width: 40rem)').matches ? 'nearest' : 'start' });
+			control(first).closest('.field')!.scrollIntoView({
+				// The site's smooth scrolling can be cut short by the focus change.
+				behavior: 'instant',
+				block: matchMedia('(min-width: 40rem)').matches ? 'nearest' : 'start',
+			});
 		};
 		// Nobody is corrected before they first send; after that a marked field
 		// updates as it is edited.
@@ -171,60 +195,84 @@ const groups = ['Services', 'Products', 'Other'] as const;
 			});
 		}
 
+		// aria-disabled, not disabled: a disabled button would drop keyboard focus.
+		const button = form.querySelector<HTMLButtonElement>('button[type="submit"]')!;
+		const buttonLabel = button.textContent;
+		let sending = false;
+		const setSending = (on: boolean) => {
+			button.style.minWidth = on ? `${button.offsetWidth}px` : '';
+			button.setAttribute('aria-disabled', String(on));
+			button.textContent = on ? 'Sending…' : buttonLabel;
+			sending = on;
+		};
+		const showProblem = (message: string) => {
+			status.dataset.state = 'error';
+			status.textContent = message;
+		};
+
 		form.querySelector<HTMLInputElement>('input[name="started"]')!.value = String(Date.now());
 		form.addEventListener('submit', async (event) => {
 			event.preventDefault();
-			const button = form.querySelector<HTMLButtonElement>('button[type="submit"]')!;
-			if (button.disabled) return;
+			if (sending) return;
 			for (const name of CONTACT_FIELDS) showError(name, contactFieldError(name, control(name).value));
 			if (CONTACT_FIELDS.some(isMarked)) {
 				summarize();
 				goToFirstError();
 				return;
 			}
-			button.disabled = true;
-			status.dataset.state = '';
-			status.textContent = 'Sending…';
+			setSending(true);
+			summarize();
 			if (!(await waitForCheck())) {
-				status.textContent = needsVisitor
-					? 'Please complete the spam check above, then send again.'
-					: 'The spam check couldn’t finish. Please reload the page and try again.';
-				status.dataset.state = 'error';
-				button.disabled = false;
+				setSending(false);
+				if (needsVisitor) {
+					showProblem('Please complete the spam check above, then send again.');
+					checkBox?.scrollIntoView({ behavior: 'instant', block: 'center' });
+				} else showProblem('The spam check couldn’t finish. Please reload the page and try again.');
 				return;
 			}
+			let res: Response;
 			try {
-				const res = await fetch(form.action, { method: 'POST', body: new FormData(form), headers: { Accept: 'application/json' } });
-				const body = await res.json().catch(() => ({}));
-				if (!res.ok && CONTACT_FIELDS.includes(body.field)) {
-					renewCheck();
-					showError(body.field, body.error);
-					summarize();
-					goToFirstError();
-					return;
-				}
-				if (!res.ok) throw new Error(body.error || 'Something went wrong.');
-				// Renewed only if they send again, so the box can't pop up after a thank-you.
-				spent = true;
-				showCheck(false);
-				form.reset();
-				preselect();
-				status.dataset.state = 'ok';
-				status.textContent = 'Thanks, your message is on its way. I’ll reply by email.';
-			} catch (error) {
+				res = await fetch(form.action, { method: 'POST', body: new FormData(form), headers: { Accept: 'application/json' } });
+			} catch {
 				renewCheck();
-				status.dataset.state = 'error';
-				status.textContent = `${error instanceof Error ? error.message : 'Something went wrong.'} Your message is still here, so you can send it again.`;
-			} finally {
-				button.disabled = false;
+				setSending(false);
+				showProblem('Your message didn’t send. Check your connection and try again. Everything you typed is still here.');
+				return;
 			}
+			if (res.ok) {
+				// Clear the form on the way out, so coming back can't send it twice.
+				addEventListener(
+					'pagehide',
+					() => {
+						spent = true;
+						showCheck(false);
+						form.reset();
+						preselect();
+						updateHint();
+						setSending(false);
+					},
+					{ once: true }
+				);
+				location.assign('/contact/thanks/');
+				return;
+			}
+			const body: { error?: string; field?: ContactField } = await res.json().catch(() => ({}));
+			renewCheck();
+			setSending(false);
+			if (body.field && CONTACT_FIELDS.includes(body.field)) {
+				showError(body.field, body.error ?? 'Please check this field.');
+				summarize();
+				goToFirstError();
+			} else showProblem(`${body.error ?? 'Something went wrong.'} Everything you typed is still here.`);
 		});
 	}
 </script>
 
 <style>
+	/* A column, not a grid: a hidden row's negative margin can cancel its gap. */
 	.contact-form {
-		display: grid;
+		display: flex;
+		flex-direction: column;
 		gap: var(--space-gap-group);
 		margin-top: 2rem;
 	}
@@ -256,16 +304,37 @@ const groups = ['Services', 'Products', 'Other'] as const;
 	select,
 	textarea {
 		width: 100%;
-		min-height: var(--size-target-min);
+		min-height: 3.125rem;
 		padding: 0.65rem 0.8rem;
 		font: inherit;
 		color: var(--color-ink-primary);
 		background: var(--color-surface-raised);
-		border: 1px solid var(--color-line-subtle);
+		border: 1px solid var(--color-line-control);
 		border-radius: var(--radius-control);
 	}
 	textarea {
 		resize: vertical;
+	}
+	/* Our own arrow, so it sits as far from the edge as the text does. */
+	.select {
+		position: relative;
+	}
+	.select select {
+		appearance: none;
+		padding-right: 2.75rem;
+		text-overflow: ellipsis;
+	}
+	.select::after {
+		content: '';
+		position: absolute;
+		top: 50%;
+		right: 1.1rem;
+		width: 0.55rem;
+		height: 0.55rem;
+		border: solid var(--color-ink-secondary);
+		border-width: 0 2px 2px 0;
+		transform: translateY(-70%) rotate(45deg);
+		pointer-events: none;
 	}
 	input:focus-visible,
 	select:focus-visible,
@@ -307,6 +376,9 @@ const groups = ['Services', 'Products', 'Other'] as const;
 		font-size: 0.875rem;
 		color: var(--color-ink-secondary);
 	}
+	.hint[hidden] {
+		display: none;
+	}
 	.hp {
 		position: absolute;
 		left: -10000px;
@@ -322,19 +394,34 @@ const groups = ['Services', 'Products', 'Other'] as const;
 	}
 	.form-status {
 		margin: 0;
-		min-height: 1.6em;
 		color: var(--color-ink-secondary);
 	}
-	.form-status[data-state='ok'] {
-		color: var(--color-ink-primary);
-		font-weight: 600;
+	/* No gap for a line that isn't there. */
+	.form-status:empty {
+		margin-top: calc(-1 * var(--space-gap-group));
+	}
+	.contact-form .btn-row {
+		margin-top: 0;
+	}
+	.contact-form .btn {
+		justify-content: center;
+	}
+	.contact-form .btn-note {
+		margin: 0;
+	}
+	/* A 44px target without spreading the line. */
+	.btn-note a {
+		padding-block: 0.8rem;
 	}
 	.form-status[data-state='error'] {
 		color: var(--color-ink-primary);
 		font-weight: 600;
 	}
-	button[disabled] {
-		opacity: 0.6;
+	button[aria-disabled='true'] {
+		opacity: 0.75;
 		cursor: progress;
+	}
+	button[aria-disabled='true']::after {
+		content: none;
 	}
 </style>

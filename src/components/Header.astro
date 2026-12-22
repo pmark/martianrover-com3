@@ -17,7 +17,7 @@ const home = Astro.url.pathname === '/';
 			<a href="/releases/" aria-current={Astro.url.pathname.startsWith('/releases/') ? 'true' : undefined}>Releases</a>
 			<a href="/#field-notes">Field Notes</a>
 		</nav>
-		<a class="header-cta" href="/contact/">
+		<a class="header-cta" href="/contact/" aria-current={Astro.url.pathname === '/contact/' ? 'page' : undefined}>
 			Contact Mark
 			<svg width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
 				<path d="M2 10h16m-7-7 7 7-7 7"/>
@@ -80,6 +80,14 @@ const home = Astro.url.pathname === '/';
 		background: var(--color-brand-accent);
 		color: var(--color-brand-accent-ink);
 		border-color: transparent;
+	}
+	.header-cta[aria-current] {
+		border-color: transparent;
+		text-decoration: underline;
+		text-underline-offset: 0.4em;
+	}
+	.header-cta[aria-current] svg {
+		display: none;
 	}
 	.home .header-cta:hover { color: var(--dusk-base); }
 	@media (max-width: 49rem) {
