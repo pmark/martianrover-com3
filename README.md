@@ -26,7 +26,15 @@ Append `#dawn`, `#day`, `#dusk` or `#night` to a detail page URL to freeze the s
 
 ## Deploy
 
-Hosted on Cloudflare Workers Static Assets (`wrangler.jsonc`). `pnpm run deploy` builds and deploys; the preview address is https://martianrover-com.wayoutwest.workers.dev. A small Worker (`worker/index.ts`) runs only for `/api/*` and exact-path `.html` URLs. `POST /api/contact` stores each contact-form message in the `martianrover-contact` D1 database (`migrations/`) and emails it through Cloudflare Email Routing to the `CONTACT_TO` secret, which must be a verified Email Routing destination. For local dev put `CONTACT_TO=…` in `.dev.vars` and run `npx wrangler d1 migrations apply martianrover-contact --local`.
+Hosted on Cloudflare Workers Static Assets (`wrangler.jsonc`). `pnpm run deploy` builds and deploys; the preview address is https://martianrover-com.wayoutwest.workers.dev. A small Worker (`worker/index.ts`) runs only for `/api/*` and exact-path `.html` URLs. `POST /api/contact` stores each contact-form message in the `martianrover-contact` D1 database (`migrations/`) and emails it through Cloudflare Email Routing to the `CONTACT_TO` secret, which must be a verified Email Routing destination. Each message must first pass Cloudflare Turnstile: the site key is in `src/consts.ts`, and the Worker checks the token with the `TURNSTILE_SECRET` secret and refuses every message if that is missing, so set it with `npx wrangler secret put TURNSTILE_SECRET` before deploying. For local dev put `CONTACT_TO=…` and Cloudflare's test secret, `TURNSTILE_SECRET=1x0000000000000000000000000000000AA`, in `.dev.vars` (localhost uses the matching test site key) and run `npx wrangler d1 migrations apply martianrover-contact --local`.
+
+## Analytics
+
+The site uses [site-analytics](https://github.com/pmark/site-analytics). The Worker writes event counts to `site_events` under the `martianrover` key. The production host allowlist covers `martianrover.com` and `www.martianrover.com`. Browser tracking is also excluded from pages marked `noindex`.
+
+For an approved rollout, select **Enable with JS Snippet installation** in [Cloudflare Web Analytics](https://developers.cloudflare.com/web-analytics/get-started/) for `martianrover.com`. Set `PUBLIC_WEB_ANALYTICS_TOKEN` to the public snippet token in the Astro build environment. Set `PUBLIC_ANALYTICS_EVENTS=1` to count App Store clicks. Each switch can be set independently, and both default to off for builds without those settings.
+
+For the daily report, fill in the account ID and the Web Analytics **site tag** in a copy of `analytics.report.example.json` in the report runner’s config directory. The tag is separate from the browser token. The runner needs a read-only Cloudflare Account Analytics token supplied through its secret store or macOS Keychain. Use the shared kit's report runner with this config to collect completed UTC days.
 
 ## Permanent URLs
 

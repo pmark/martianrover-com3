@@ -39,7 +39,7 @@ The sky is shared with Arcadia and never themed.
 |---|---|---|
 | surface | `canvas`, `panel`, `raised`, `card`, `sunken`, `bubble` | `canvas` is the fallback behind the sky. `panel` is translucent (80% light, 82% dark) and never blurred, so stars show through. `raised` is near-solid, for the detail page header. `card` is a soft fill inside a panel |
 | ink | `primary`, `secondary`, `muted` | Text and glyphs on surfaces |
-| line | `subtle`, `focus`, `bubble` | Hairlines, the blue focus ring |
+| line | `subtle`, `control`, `focus`, `bubble` | Hairlines, the edges of form fields (3:1), the blue focus ring |
 | status | `done`, `working`, `waiting`, `attention` | State of a release or product. Never brand-tinted |
 | brand | `accent`, `accent-ink`, `accent-text`, `accent-soft` | `accent-ink` is text on an accent fill; `accent-text` is accent-coloured text on a panel; `accent-soft` is a low-alpha selected background |
 | preview | `dark` | Stand-ins for where an artifact really lives, such as a device bezel. The same in both schemes, used only behind artifacts |

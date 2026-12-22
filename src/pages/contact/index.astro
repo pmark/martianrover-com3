@@ -1,50 +1,64 @@
 ---
-import { contactTopics } from '../../data/products';
+import { contactTopics, productBySlug } from '../../data/products';
 import Base from '../../layouts/Base.astro';
 
 const groups = ['Services', 'Products', 'Other'] as const;
+
+/** What helps us answer, shown under the message once a topic is chosen. */
+const messageHint = (t: (typeof contactTopics)[number]) => {
+	if (t.group === 'Services') return 'What are you building, what works today, and what’s in the way?';
+	if (productBySlug(t.slug)?.kind === 'ios') return 'Which device and iOS version are you on, and what happened?';
+	return undefined;
+};
 ---
 
 <Base title="Contact MartianRover · support and new projects" description="Get support for MIDI Opener, Choreoloop, Arcadia Mission Control or Number Trek, or talk to Mark about your software project.">
 	<div class="wrap">
 		<p class="eyebrow">Contact</p>
-		<h1>Contact <span class="tone">Mark</span></h1>
-		<p class="lede">Tell me about your project, ask a question or get help with an app. Choose a topic and your message will come straight to me.</p>
+		<h1>How can I <span class="tone">help?</span></h1>
+		<p class="lede">Tell me what you’re building and what’s in the way. If you need help with an app, choose it below.</p>
 
-		<!-- Works without JavaScript: the server answers a plain form post with the
-		     thank-you page. With JavaScript the page sends it in place. -->
+		<!-- The Turnstile bot check needs JavaScript, so the form does too. The server verifies the check on every message. -->
 		<form class="contact-form" method="post" action="/api/contact" novalidate>
+			<p class="hint">All fields are required.</p>
 			<div class="field">
 				<label for="topic">Topic</label>
-				<select id="topic" name="topic" required>
-					{
-						groups.map((group) => (
-							<optgroup label={group}>
-								{contactTopics
-									.filter((t) => t.group === group)
-									.map((t) => (
-										<option value={t.slug}>{t.name}</option>
-									))}
-							</optgroup>
-						))
-					}
-				</select>
+				<div class="select">
+					<select id="topic" name="topic" required aria-describedby="topic-error">
+						<option value="">Choose a topic</option>
+						{
+							groups.map((group) => (
+								<optgroup label={group}>
+									{contactTopics
+										.filter((t) => t.group === group)
+										.map((t) => (
+											<option value={t.slug} data-hint={messageHint(t)}>{t.name}</option>
+										))}
+								</optgroup>
+							))
+						}
+					</select>
+				</div>
+				<p class="field-error" id="topic-error" hidden></p>
 			</div>
 			<div class="field-row">
 				<div class="field">
 					<label for="name">Your name</label>
-					<input id="name" name="name" type="text" autocomplete="name" required maxlength="120" />
+					<input id="name" name="name" type="text" autocomplete="name" required maxlength="120" aria-describedby="name-error" />
+					<p class="field-error" id="name-error" hidden></p>
 				</div>
 				<div class="field">
 					<label for="email">Email</label>
-					<input id="email" name="email" type="email" autocomplete="email" required maxlength="254" />
-					<p class="hint">Only used to reply to you.</p>
+					<input id="email" name="email" type="email" autocomplete="email" required maxlength="254" aria-describedby="email-error email-hint" />
+					<p class="field-error" id="email-error" hidden></p>
+					<p class="hint" id="email-hint">Only used to reply to you.</p>
 				</div>
 			</div>
 			<div class="field">
 				<label for="message">Message</label>
-				<textarea id="message" name="message" rows="7" required minlength="10" maxlength="5000"></textarea>
-				<p class="hint">For an app problem, say which device and iOS version you’re on.</p>
+				<textarea id="message" name="message" rows="7" required minlength="10" maxlength="5000" aria-describedby="message-error message-hint"></textarea>
+				<p class="field-error" id="message-error" hidden></p>
+				<p class="hint" id="message-hint" hidden></p>
 			</div>
 			<!-- Left empty by people; bots that fill every field are ignored. -->
 			<div class="hp" aria-hidden="true">
@@ -52,60 +66,216 @@ const groups = ['Services', 'Products', 'Other'] as const;
 				<input id="website" name="website" type="text" tabindex="-1" autocomplete="off" />
 			</div>
 			<input type="hidden" name="started" value="" />
-			<p class="form-status" role="status" aria-live="polite"></p>
+			<div class="bot-check"></div>
+			<noscript><p class="hint">This form needs JavaScript for its spam check. Please turn it on to send a message.</p></noscript>
 			<div class="btn-row">
 				<button class="btn" type="submit">Send message</button>
 			</div>
+			<p class="form-status" role="status" aria-live="polite"></p>
+			<p class="sr-only sending-note" role="status"></p>
 			<p class="btn-note">See the <a href="/privacy/">privacy policy</a> for what we keep.</p>
 		</form>
 	</div>
 </Base>
 
 <script>
+	import { TURNSTILE_SITE_KEY, TURNSTILE_TEST_SITE_KEY } from '../../consts';
+	import { CONTACT_FIELDS, contactFieldError, type ContactField } from '../../lib/contact-rules';
+
+	interface Turnstile {
+		render(el: HTMLElement, options: Record<string, unknown>): string | undefined;
+		getResponse(id: string): string | undefined;
+		reset(id: string): void;
+	}
+
 	const form = document.querySelector<HTMLFormElement>('.contact-form');
 	const status = form?.querySelector<HTMLElement>('.form-status');
 	const topic = form?.querySelector<HTMLSelectElement>('#topic');
 
 	// /contact/?topic=midi-opener preselects the topic.
 	const wanted = new URLSearchParams(location.search).get('topic');
-	if (topic && wanted && [...topic.options].some((o) => o.value === wanted)) topic.value = wanted;
+	const preselect = () => {
+		if (topic && wanted && [...topic.options].some((o) => o.value === wanted)) topic.value = wanted;
+	};
+	const messageHint = form?.querySelector<HTMLElement>('#message-hint');
+	const updateHint = () => {
+		if (!topic || !messageHint) return;
+		messageHint.textContent = topic.selectedOptions[0]?.dataset.hint ?? '';
+		messageHint.hidden = !messageHint.textContent;
+	};
+	preselect();
+	updateHint();
+	topic?.addEventListener('change', updateHint);
+
+	// Cloudflare Turnstile. It adds a hidden cf-turnstile-response field to the
+	// form, which the Worker verifies. A token works once and is renewed on expiry.
+	// The check runs out of sight; its box appears only if Cloudflare needs the
+	// visitor to do something.
+	const checkBox = form?.querySelector<HTMLElement>('.bot-check');
+	const turnstile = () => (window as unknown as { turnstile?: Turnstile }).turnstile;
+	let widget: string | undefined;
+	let checkFailed = false;
+	let needsVisitor = false;
+	let spent = false;
+	const showCheck = (show: boolean) => checkBox?.classList.toggle('is-shown', show);
+	const token = () => (widget && !spent ? turnstile()?.getResponse(widget) : undefined);
+	const renewCheck = () => {
+		spent = checkFailed = needsVisitor = false;
+		if (widget) turnstile()?.reset(widget);
+	};
+	/** Gives a check still running in the background up to ten seconds. */
+	const waitForCheck = async () => {
+		if (spent) renewCheck();
+		for (let i = 0; i < 50 && !token() && !needsVisitor && !checkFailed; i++) await new Promise((r) => setTimeout(r, 200));
+		return Boolean(token());
+	};
+	if (checkBox) {
+		const script = document.createElement('script');
+		script.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
+		script.async = true;
+		script.onload = () => {
+			const local = ['localhost', '127.0.0.1'].includes(location.hostname);
+			widget = turnstile()?.render(checkBox, {
+				sitekey: local ? TURNSTILE_TEST_SITE_KEY : TURNSTILE_SITE_KEY,
+				theme: document.documentElement.dataset.theme ?? 'auto',
+				// The flexible size needs 300px; the smallest phones have less.
+				size: checkBox.clientWidth < 300 ? 'compact' : 'flexible',
+				appearance: 'interaction-only',
+				callback: () => {
+					if (needsVisitor && status) status.textContent = '';
+					checkFailed = needsVisitor = false;
+				},
+				'before-interactive-callback': () => {
+					needsVisitor = true;
+					showCheck(true);
+				},
+				'error-callback': () => {
+					checkFailed = true;
+				},
+			});
+		};
+		document.head.append(script);
+	}
 
 	if (form && status) {
+		type Control = HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement;
+		const control = (name: ContactField) => form.querySelector<Control>(`#${name}`)!;
+		const isMarked = (name: ContactField) => control(name).getAttribute('aria-invalid') === 'true';
+
+		/** Marks a field and puts its message right under it; '' clears both. */
+		const showError = (name: ContactField, message: string) => {
+			const note = form.querySelector<HTMLElement>(`#${name}-error`)!;
+			if (note.textContent !== message) note.textContent = message;
+			note.hidden = !message;
+			if (message) control(name).setAttribute('aria-invalid', 'true');
+			else control(name).removeAttribute('aria-invalid');
+		};
+		const summarize = () => {
+			const count = CONTACT_FIELDS.filter(isMarked).length;
+			status.dataset.state = count ? 'error' : '';
+			status.textContent = count ? (count === 1 ? 'Please fix the highlighted field.' : `Please fix the ${count} highlighted fields.`) : '';
+		};
+		const goToFirstError = () => {
+			const first = CONTACT_FIELDS.find(isMarked);
+			if (!first) return;
+			control(first).focus({ preventScroll: true });
+			// On a phone the keyboard covers the lower half, so bring the label to the top.
+			control(first).closest('.field')!.scrollIntoView({
+				// The site's smooth scrolling can be cut short by the focus change.
+				behavior: 'instant',
+				block: matchMedia('(min-width: 40rem)').matches ? 'nearest' : 'start',
+			});
+		};
+		// Nobody is corrected before they first send; after that a marked field
+		// updates as it is edited.
+		for (const name of CONTACT_FIELDS) {
+			control(name).addEventListener('input', () => {
+				if (!isMarked(name)) return;
+				showError(name, contactFieldError(name, control(name).value));
+				summarize();
+			});
+		}
+
+		// aria-disabled, not disabled: a disabled button would drop keyboard focus.
+		const button = form.querySelector<HTMLButtonElement>('button[type="submit"]')!;
+		const buttonLabel = button.textContent;
+		let sending = false;
+		const setSending = (on: boolean) => {
+			button.style.minWidth = on ? `${button.offsetWidth}px` : '';
+			button.setAttribute('aria-disabled', String(on));
+			button.textContent = on ? 'Sending…' : buttonLabel;
+			// A changed button label isn't reliably read out, so say it here too.
+			form.querySelector('.sending-note')!.textContent = on ? 'Sending' : '';
+			sending = on;
+		};
+		const showProblem = (message: string) => {
+			status.dataset.state = 'error';
+			status.textContent = message;
+		};
+
 		form.querySelector<HTMLInputElement>('input[name="started"]')!.value = String(Date.now());
 		form.addEventListener('submit', async (event) => {
 			event.preventDefault();
-			const invalid = [...form.querySelectorAll<HTMLInputElement | HTMLTextAreaElement>('[required]')].find((f) => !f.checkValidity());
-			if (invalid) {
-				status.textContent = invalid.validationMessage || 'Please fill in this field.';
-				status.dataset.state = 'error';
-				invalid.focus();
+			if (sending) return;
+			for (const name of CONTACT_FIELDS) showError(name, contactFieldError(name, control(name).value));
+			if (CONTACT_FIELDS.some(isMarked)) {
+				summarize();
+				goToFirstError();
 				return;
 			}
-			const button = form.querySelector<HTMLButtonElement>('button[type="submit"]')!;
-			button.disabled = true;
-			status.dataset.state = '';
-			status.textContent = 'Sending…';
-			try {
-				const res = await fetch(form.action, { method: 'POST', body: new FormData(form), headers: { Accept: 'application/json' } });
-				const body = await res.json().catch(() => ({}));
-				if (!res.ok) throw new Error(body.error || 'Something went wrong.');
-				form.reset();
-				if (topic && wanted) topic.value = wanted;
-				status.dataset.state = 'ok';
-				status.textContent = 'Thanks, your message is on its way. I’ll reply by email.';
-			} catch (error) {
-				status.dataset.state = 'error';
-				status.textContent = `${error instanceof Error ? error.message : 'Something went wrong.'} Please check your message and try again.`;
-			} finally {
-				button.disabled = false;
+			setSending(true);
+			summarize();
+			if (!(await waitForCheck())) {
+				setSending(false);
+				if (needsVisitor) {
+					showProblem('Please complete the spam check above, then send again.');
+					checkBox?.scrollIntoView({ behavior: 'instant', block: 'center' });
+				} else showProblem('The spam check couldn’t finish. Please reload the page and try again.');
+				return;
 			}
+			let res: Response;
+			try {
+				res = await fetch(form.action, { method: 'POST', body: new FormData(form), headers: { Accept: 'application/json' } });
+			} catch {
+				renewCheck();
+				setSending(false);
+				showProblem('Your message didn’t send. Check your connection and try again. Everything you typed is still here.');
+				return;
+			}
+			if (res.ok) {
+				// Clear the form on the way out, so coming back can't send it twice.
+				addEventListener(
+					'pagehide',
+					() => {
+						spent = true;
+						showCheck(false);
+						form.reset();
+						preselect();
+						updateHint();
+						setSending(false);
+					},
+					{ once: true }
+				);
+				location.assign('/contact/thanks/');
+				return;
+			}
+			const body: { error?: string; field?: ContactField } = await res.json().catch(() => ({}));
+			renewCheck();
+			setSending(false);
+			if (body.field && CONTACT_FIELDS.includes(body.field)) {
+				showError(body.field, body.error ?? 'Please check this field.');
+				summarize();
+				goToFirstError();
+			} else showProblem(`${body.error ?? 'Something went wrong.'} Everything you typed is still here.`);
 		});
 	}
 </script>
 
 <style>
+	/* A column, not a grid: a hidden row's negative margin can cancel its gap. */
 	.contact-form {
-		display: grid;
+		display: flex;
+		flex-direction: column;
 		gap: var(--space-gap-group);
 		margin-top: 2rem;
 	}
@@ -122,6 +292,12 @@ const groups = ['Services', 'Products', 'Other'] as const;
 		display: grid;
 		gap: 0.4rem;
 		align-content: start;
+		/* Breathing room when an error scrolls into view. */
+		scroll-margin-block: 1rem 2rem;
+	}
+	/* A grid item's default minimum would let long text widen the form. */
+	.field > * {
+		min-width: 0;
 	}
 	label {
 		font-family: var(--font-display);
@@ -131,16 +307,37 @@ const groups = ['Services', 'Products', 'Other'] as const;
 	select,
 	textarea {
 		width: 100%;
-		min-height: var(--size-target-min);
+		min-height: 3.125rem;
 		padding: 0.65rem 0.8rem;
 		font: inherit;
 		color: var(--color-ink-primary);
 		background: var(--color-surface-raised);
-		border: 1px solid var(--color-line-subtle);
+		border: 1px solid var(--color-line-control);
 		border-radius: var(--radius-control);
 	}
 	textarea {
 		resize: vertical;
+	}
+	/* Our own arrow, so it sits as far from the edge as the text does. */
+	.select {
+		position: relative;
+	}
+	.select select {
+		appearance: none;
+		padding-right: 2.75rem;
+		text-overflow: ellipsis;
+	}
+	.select::after {
+		content: '';
+		position: absolute;
+		top: 50%;
+		right: 1.1rem;
+		width: 0.55rem;
+		height: 0.55rem;
+		border: solid var(--color-ink-secondary);
+		border-width: 0 2px 2px 0;
+		transform: translateY(-70%) rotate(45deg);
+		pointer-events: none;
 	}
 	input:focus-visible,
 	select:focus-visible,
@@ -148,10 +345,42 @@ const groups = ['Services', 'Products', 'Other'] as const;
 		outline: 2px solid var(--color-line-focus);
 		outline-offset: 1px;
 	}
+	[aria-invalid='true'] {
+		border-color: var(--color-status-attention);
+		box-shadow: inset 0 0 0 1px var(--color-status-attention);
+	}
+	/* Amber marks the problem; the words stay in ink so they are easy to read. */
+	.field-error {
+		display: grid;
+		grid-template-columns: 1.25rem 1fr;
+		gap: 0.5rem;
+		margin: 0;
+		font-size: 1rem;
+		font-weight: 600;
+		line-height: 1.35;
+		color: var(--color-ink-primary);
+	}
+	.field-error[hidden] {
+		display: none;
+	}
+	.field-error::before {
+		content: '!' / '';
+		display: grid;
+		place-items: center;
+		width: 1.25rem;
+		height: 1.25rem;
+		border: 2px solid var(--color-status-attention);
+		border-radius: var(--radius-round);
+		font-size: 0.8rem;
+		line-height: 1;
+	}
 	.hint {
 		margin: 0;
 		font-size: 0.875rem;
 		color: var(--color-ink-secondary);
+	}
+	.hint[hidden] {
+		display: none;
 	}
 	.hp {
 		position: absolute;
@@ -160,20 +389,46 @@ const groups = ['Services', 'Products', 'Other'] as const;
 		height: 1px;
 		overflow: hidden;
 	}
+	/* Takes no space, not even the form's gap, until the check needs the visitor. */
+	/* Turnstile's wide box needs 300px; a 375px phone leaves 298. */
+	.bot-check {
+		margin-inline: -1px;
+	}
+	.bot-check:not(.is-shown) {
+		height: 0;
+		margin-bottom: calc(-1 * var(--space-gap-group));
+		overflow: hidden;
+	}
 	.form-status {
 		margin: 0;
-		min-height: 1.6em;
 		color: var(--color-ink-secondary);
 	}
-	.form-status[data-state='ok'] {
+	/* No gap for a line that isn't there. */
+	.form-status:empty {
+		margin-top: calc(-1 * var(--space-gap-group));
+	}
+	.contact-form .btn-row {
+		margin-top: 0;
+	}
+	.contact-form .btn {
+		justify-content: center;
+	}
+	.contact-form .btn-note {
+		margin: 0;
+	}
+	/* A 44px target without spreading the line. */
+	.btn-note a {
+		padding-block: 0.8rem;
+	}
+	.form-status[data-state='error'] {
 		color: var(--color-ink-primary);
 		font-weight: 600;
 	}
-	.form-status[data-state='error'] {
-		color: var(--color-brand-accent-text);
-	}
-	button[disabled] {
-		opacity: 0.6;
+	button[aria-disabled='true'] {
+		opacity: 0.75;
 		cursor: progress;
+	}
+	button[aria-disabled='true']::after {
+		content: none;
 	}
 </style>
