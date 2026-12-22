@@ -15,7 +15,7 @@ const groups = ['Services', 'Products', 'Other'] as const;
 		<form class="contact-form" method="post" action="/api/contact" novalidate>
 			<div class="field">
 				<label for="topic">Topic</label>
-				<select id="topic" name="topic" required>
+				<select id="topic" name="topic" required aria-describedby="topic-error">
 					{
 						groups.map((group) => (
 							<optgroup label={group}>
@@ -28,22 +28,26 @@ const groups = ['Services', 'Products', 'Other'] as const;
 						))
 					}
 				</select>
+				<p class="field-error" id="topic-error" hidden></p>
 			</div>
 			<div class="field-row">
 				<div class="field">
 					<label for="name">Your name</label>
-					<input id="name" name="name" type="text" autocomplete="name" required maxlength="120" />
+					<input id="name" name="name" type="text" autocomplete="name" required maxlength="120" aria-describedby="name-error" />
+					<p class="field-error" id="name-error" hidden></p>
 				</div>
 				<div class="field">
 					<label for="email">Email</label>
-					<input id="email" name="email" type="email" autocomplete="email" required maxlength="254" />
-					<p class="hint">Only used to reply to you.</p>
+					<input id="email" name="email" type="email" autocomplete="email" required maxlength="254" aria-describedby="email-error email-hint" />
+					<p class="field-error" id="email-error" hidden></p>
+					<p class="hint" id="email-hint">Only used to reply to you.</p>
 				</div>
 			</div>
 			<div class="field">
 				<label for="message">Message</label>
-				<textarea id="message" name="message" rows="7" required minlength="10" maxlength="5000"></textarea>
-				<p class="hint">For an app problem, say which device and iOS version you’re on.</p>
+				<textarea id="message" name="message" rows="7" required minlength="10" maxlength="5000" aria-describedby="message-error message-hint"></textarea>
+				<p class="field-error" id="message-error" hidden></p>
+				<p class="hint" id="message-hint">For an app problem, say which device and iOS version you’re on.</p>
 			</div>
 			<!-- Left empty by people; bots that fill every field are ignored. -->
 			<div class="hp" aria-hidden="true">
@@ -64,6 +68,7 @@ const groups = ['Services', 'Products', 'Other'] as const;
 
 <script>
 	import { TURNSTILE_SITE_KEY, TURNSTILE_TEST_SITE_KEY } from '../../consts';
+	import { CONTACT_FIELDS, contactFieldError, type ContactField } from '../../lib/contact-rules';
 
 	interface Turnstile {
 		render(el: HTMLElement, options: Record<string, unknown>): string | undefined;
@@ -132,18 +137,51 @@ const groups = ['Services', 'Products', 'Other'] as const;
 	}
 
 	if (form && status) {
+		type Control = HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement;
+		const control = (name: ContactField) => form.querySelector<Control>(`#${name}`)!;
+		const isMarked = (name: ContactField) => control(name).getAttribute('aria-invalid') === 'true';
+
+		/** Marks a field and puts its message right under it; '' clears both. */
+		const showError = (name: ContactField, message: string) => {
+			const note = form.querySelector<HTMLElement>(`#${name}-error`)!;
+			if (note.textContent !== message) note.textContent = message;
+			note.hidden = !message;
+			if (message) control(name).setAttribute('aria-invalid', 'true');
+			else control(name).removeAttribute('aria-invalid');
+		};
+		const summarize = () => {
+			const count = CONTACT_FIELDS.filter(isMarked).length;
+			status.dataset.state = count ? 'error' : '';
+			status.textContent = count ? (count === 1 ? 'Please fix the highlighted field.' : `Please fix the ${count} highlighted fields.`) : '';
+		};
+		const goToFirstError = () => {
+			const first = CONTACT_FIELDS.find(isMarked);
+			if (!first) return;
+			control(first).focus({ preventScroll: true });
+			// On a phone the keyboard covers the lower half, so bring the label to the top.
+			control(first).closest('.field')!.scrollIntoView({ block: matchMedia('(min-width: 40rem)').matches ? 'nearest' : 'start' });
+		};
+		// Nobody is corrected before they first send; after that a marked field
+		// updates as it is edited.
+		for (const name of CONTACT_FIELDS) {
+			control(name).addEventListener('input', () => {
+				if (!isMarked(name)) return;
+				showError(name, contactFieldError(name, control(name).value));
+				summarize();
+			});
+		}
+
 		form.querySelector<HTMLInputElement>('input[name="started"]')!.value = String(Date.now());
 		form.addEventListener('submit', async (event) => {
 			event.preventDefault();
-			const invalid = [...form.querySelectorAll<HTMLInputElement | HTMLTextAreaElement>('[required]')].find((f) => !f.checkValidity());
-			if (invalid) {
-				status.textContent = invalid.validationMessage || 'Please fill in this field.';
-				status.dataset.state = 'error';
-				invalid.focus();
-				return;
-			}
 			const button = form.querySelector<HTMLButtonElement>('button[type="submit"]')!;
 			if (button.disabled) return;
+			for (const name of CONTACT_FIELDS) showError(name, contactFieldError(name, control(name).value));
+			if (CONTACT_FIELDS.some(isMarked)) {
+				summarize();
+				goToFirstError();
+				return;
+			}
 			button.disabled = true;
 			status.dataset.state = '';
 			status.textContent = 'Sending…';
@@ -158,6 +196,13 @@ const groups = ['Services', 'Products', 'Other'] as const;
 			try {
 				const res = await fetch(form.action, { method: 'POST', body: new FormData(form), headers: { Accept: 'application/json' } });
 				const body = await res.json().catch(() => ({}));
+				if (!res.ok && CONTACT_FIELDS.includes(body.field)) {
+					renewCheck();
+					showError(body.field, body.error);
+					summarize();
+					goToFirstError();
+					return;
+				}
 				if (!res.ok) throw new Error(body.error || 'Something went wrong.');
 				// Renewed only if they send again, so the box can't pop up after a thank-you.
 				spent = true;
@@ -169,7 +214,7 @@ const groups = ['Services', 'Products', 'Other'] as const;
 			} catch (error) {
 				renewCheck();
 				status.dataset.state = 'error';
-				status.textContent = `${error instanceof Error ? error.message : 'Something went wrong.'} Please check your message and try again.`;
+				status.textContent = `${error instanceof Error ? error.message : 'Something went wrong.'} Your message is still here, so you can send it again.`;
 			} finally {
 				button.disabled = false;
 			}
@@ -196,6 +241,12 @@ const groups = ['Services', 'Products', 'Other'] as const;
 		display: grid;
 		gap: 0.4rem;
 		align-content: start;
+		/* Breathing room when an error scrolls into view. */
+		scroll-margin-block: 1rem 2rem;
+	}
+	/* A grid item's default minimum would let long text widen the form. */
+	.field > * {
+		min-width: 0;
 	}
 	label {
 		font-family: var(--font-display);
@@ -221,6 +272,35 @@ const groups = ['Services', 'Products', 'Other'] as const;
 	textarea:focus-visible {
 		outline: 2px solid var(--color-line-focus);
 		outline-offset: 1px;
+	}
+	[aria-invalid='true'] {
+		border-color: var(--color-status-attention);
+		box-shadow: inset 0 0 0 1px var(--color-status-attention);
+	}
+	/* Amber marks the problem; the words stay in ink so they are easy to read. */
+	.field-error {
+		display: grid;
+		grid-template-columns: 1.25rem 1fr;
+		gap: 0.5rem;
+		margin: 0;
+		font-size: 1rem;
+		font-weight: 600;
+		line-height: 1.35;
+		color: var(--color-ink-primary);
+	}
+	.field-error[hidden] {
+		display: none;
+	}
+	.field-error::before {
+		content: '!' / '';
+		display: grid;
+		place-items: center;
+		width: 1.25rem;
+		height: 1.25rem;
+		border: 2px solid var(--color-status-attention);
+		border-radius: var(--radius-round);
+		font-size: 0.8rem;
+		line-height: 1;
 	}
 	.hint {
 		margin: 0;
@@ -250,7 +330,8 @@ const groups = ['Services', 'Products', 'Other'] as const;
 		font-weight: 600;
 	}
 	.form-status[data-state='error'] {
-		color: var(--color-brand-accent-text);
+		color: var(--color-ink-primary);
+		font-weight: 600;
 	}
 	button[disabled] {
 		opacity: 0.6;
