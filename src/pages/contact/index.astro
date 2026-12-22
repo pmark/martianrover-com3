@@ -84,10 +84,26 @@ const groups = ['Services', 'Products', 'Other'] as const;
 
 	// Cloudflare Turnstile. It adds a hidden cf-turnstile-response field to the
 	// form, which the Worker verifies. A token works once and is renewed on expiry.
+	// The check runs out of sight; its box appears only if Cloudflare needs the
+	// visitor to do something.
 	const checkBox = form?.querySelector<HTMLElement>('.bot-check');
 	const turnstile = () => (window as unknown as { turnstile?: Turnstile }).turnstile;
 	let widget: string | undefined;
 	let checkFailed = false;
+	let needsVisitor = false;
+	let spent = false;
+	const showCheck = (show: boolean) => checkBox?.classList.toggle('is-shown', show);
+	const token = () => (widget && !spent ? turnstile()?.getResponse(widget) : undefined);
+	const renewCheck = () => {
+		spent = checkFailed = needsVisitor = false;
+		if (widget) turnstile()?.reset(widget);
+	};
+	/** Gives a check still running in the background up to ten seconds. */
+	const waitForCheck = async () => {
+		if (spent) renewCheck();
+		for (let i = 0; i < 50 && !token() && !needsVisitor && !checkFailed; i++) await new Promise((r) => setTimeout(r, 200));
+		return Boolean(token());
+	};
 	if (checkBox) {
 		const script = document.createElement('script');
 		script.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
@@ -99,7 +115,14 @@ const groups = ['Services', 'Products', 'Other'] as const;
 				theme: document.documentElement.dataset.theme ?? 'auto',
 				// The flexible size needs 300px; the smallest phones have less.
 				size: checkBox.clientWidth < 300 ? 'compact' : 'flexible',
-				callback: () => (checkFailed = false),
+				appearance: 'interaction-only',
+				callback: () => {
+					checkFailed = needsVisitor = false;
+				},
+				'before-interactive-callback': () => {
+					needsVisitor = true;
+					showCheck(true);
+				},
 				'error-callback': () => {
 					checkFailed = true;
 				},
@@ -119,31 +142,36 @@ const groups = ['Services', 'Products', 'Other'] as const;
 				invalid.focus();
 				return;
 			}
-			if (!widget || !turnstile()?.getResponse(widget)) {
-				status.textContent = widget && !checkFailed
-					? 'Please wait for the spam check above to finish, then send again.'
-					: 'The spam check couldn’t finish. Please reload the page and try again.';
-				status.dataset.state = 'error';
-				return;
-			}
 			const button = form.querySelector<HTMLButtonElement>('button[type="submit"]')!;
+			if (button.disabled) return;
 			button.disabled = true;
 			status.dataset.state = '';
 			status.textContent = 'Sending…';
+			if (!(await waitForCheck())) {
+				status.textContent = needsVisitor
+					? 'Please complete the spam check above, then send again.'
+					: 'The spam check couldn’t finish. Please reload the page and try again.';
+				status.dataset.state = 'error';
+				button.disabled = false;
+				return;
+			}
 			try {
 				const res = await fetch(form.action, { method: 'POST', body: new FormData(form), headers: { Accept: 'application/json' } });
 				const body = await res.json().catch(() => ({}));
 				if (!res.ok) throw new Error(body.error || 'Something went wrong.');
+				// Renewed only if they send again, so the box can't pop up after a thank-you.
+				spent = true;
+				showCheck(false);
 				form.reset();
 				preselect();
 				status.dataset.state = 'ok';
 				status.textContent = 'Thanks, your message is on its way. I’ll reply by email.';
 			} catch (error) {
+				renewCheck();
 				status.dataset.state = 'error';
 				status.textContent = `${error instanceof Error ? error.message : 'Something went wrong.'} Please check your message and try again.`;
 			} finally {
 				button.disabled = false;
-				turnstile()?.reset(widget);
 			}
 		});
 	}
@@ -204,6 +232,12 @@ const groups = ['Services', 'Products', 'Other'] as const;
 		left: -10000px;
 		width: 1px;
 		height: 1px;
+		overflow: hidden;
+	}
+	/* Takes no space, not even the form's gap, until the check needs the visitor. */
+	.bot-check:not(.is-shown) {
+		height: 0;
+		margin-bottom: calc(-1 * var(--space-gap-group));
 		overflow: hidden;
 	}
 	.form-status {
