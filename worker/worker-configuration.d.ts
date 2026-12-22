@@ -6,6 +6,7 @@ interface __BaseEnv_Env {
 	EMAIL: SendEmail;
 	ASSETS: Fetcher;
 	CONTACT_TO: string;
+	TURNSTILE_SECRET: string;
 }
 declare namespace Cloudflare {
 	interface GlobalProps {
@@ -18,7 +19,7 @@ type StringifyValues<EnvType extends Record<string, unknown>> = {
 	[Binding in keyof EnvType]: EnvType[Binding] extends string ? EnvType[Binding] : string;
 };
 declare namespace NodeJS {
-	interface ProcessEnv extends StringifyValues<Pick<Cloudflare.Env, "CONTACT_TO">> {}
+	interface ProcessEnv extends StringifyValues<Pick<Cloudflare.Env, "CONTACT_TO" | "TURNSTILE_SECRET">> {}
 }
 declare module "*.txt" {
 	const value: string;

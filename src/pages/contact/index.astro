@@ -12,8 +12,8 @@ const groups = ['Products', 'Services', 'Other'] as const;
 		<h1>Write to <span class="tone">MartianRover</span></h1>
 		<p class="lede">Questions about an app, a problem to report, or a project you want built. Pick a topic and your message comes straight to us.</p>
 
-		<!-- Works without JavaScript: the server answers a plain form post with the
-		     thank-you page. With JavaScript the page sends it in place. -->
+		<!-- The Turnstile bot check needs JavaScript, so without it people are sent
+		     to email instead. The server verifies the check on every message. -->
 		<form class="contact-form" method="post" action="/api/contact" novalidate>
 			<div class="field">
 				<label for="topic">Topic</label>
@@ -53,6 +53,8 @@ const groups = ['Products', 'Services', 'Other'] as const;
 				<input id="website" name="website" type="text" tabindex="-1" autocomplete="off" />
 			</div>
 			<input type="hidden" name="started" value="" />
+			<div class="bot-check"></div>
+			<noscript><p class="hint">This form needs JavaScript for its spam check. Without it, please email us at the address below.</p></noscript>
 			<p class="form-status" role="status" aria-live="polite"></p>
 			<div class="btn-row">
 				<button class="btn" type="submit">Send message</button>
@@ -63,6 +65,14 @@ const groups = ['Products', 'Services', 'Other'] as const;
 </Base>
 
 <script>
+	import { TURNSTILE_SITE_KEY, TURNSTILE_TEST_SITE_KEY } from '../../consts';
+
+	interface Turnstile {
+		render(el: HTMLElement, options: Record<string, unknown>): string | undefined;
+		getResponse(id: string): string | undefined;
+		reset(id: string): void;
+	}
+
 	const form = document.querySelector<HTMLFormElement>('.contact-form');
 	const status = form?.querySelector<HTMLElement>('.form-status');
 	const topic = form?.querySelector<HTMLSelectElement>('#topic');
@@ -70,6 +80,26 @@ const groups = ['Products', 'Services', 'Other'] as const;
 	// /contact/?topic=midi-opener preselects the topic.
 	const wanted = new URLSearchParams(location.search).get('topic');
 	if (topic && wanted && [...topic.options].some((o) => o.value === wanted)) topic.value = wanted;
+
+	// Cloudflare Turnstile. It adds a hidden cf-turnstile-response field to the
+	// form, which the Worker verifies. A token works once and is renewed on expiry.
+	const checkBox = form?.querySelector<HTMLElement>('.bot-check');
+	const turnstile = () => (window as unknown as { turnstile?: Turnstile }).turnstile;
+	let widget: string | undefined;
+	if (checkBox) {
+		const script = document.createElement('script');
+		script.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
+		script.async = true;
+		script.onload = () => {
+			const local = ['localhost', '127.0.0.1'].includes(location.hostname);
+			widget = turnstile()?.render(checkBox, {
+				sitekey: local ? TURNSTILE_TEST_SITE_KEY : TURNSTILE_SITE_KEY,
+				theme: document.documentElement.dataset.theme ?? 'auto',
+				size: 'flexible',
+			});
+		};
+		document.head.append(script);
+	}
 
 	if (form && status) {
 		form.querySelector<HTMLInputElement>('input[name="started"]')!.value = String(Date.now());
@@ -80,6 +110,13 @@ const groups = ['Products', 'Services', 'Other'] as const;
 				status.textContent = invalid.validationMessage || 'Please fill in this field.';
 				status.dataset.state = 'error';
 				invalid.focus();
+				return;
+			}
+			if (!widget || !turnstile()?.getResponse(widget)) {
+				status.textContent = widget
+					? 'Please wait for the spam check above to finish, then send again.'
+					: 'The spam check hasn’t loaded. Wait a moment or reload the page, or email us directly.';
+				status.dataset.state = 'error';
 				return;
 			}
 			const button = form.querySelector<HTMLButtonElement>('button[type="submit"]')!;
@@ -99,6 +136,7 @@ const groups = ['Products', 'Services', 'Other'] as const;
 				status.textContent = `${error instanceof Error ? error.message : 'Something went wrong.'} You can also email us directly.`;
 			} finally {
 				button.disabled = false;
+				turnstile()?.reset(widget);
 			}
 		});
 	}
