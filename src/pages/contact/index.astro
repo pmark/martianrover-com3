@@ -11,8 +11,7 @@ const groups = ['Services', 'Products', 'Other'] as const;
 		<h1>Contact <span class="tone">Mark</span></h1>
 		<p class="lede">Tell me about your project, ask a question or get help with an app. Choose a topic and your message will come straight to me.</p>
 
-		<!-- The Turnstile bot check needs JavaScript, so without it people are sent
-		     to email instead. The server verifies the check on every message. -->
+		<!-- The Turnstile bot check needs JavaScript, so the form does too. The server verifies the check on every message. -->
 		<form class="contact-form" method="post" action="/api/contact" novalidate>
 			<div class="field">
 				<label for="topic">Topic</label>
@@ -53,7 +52,7 @@ const groups = ['Services', 'Products', 'Other'] as const;
 			</div>
 			<input type="hidden" name="started" value="" />
 			<div class="bot-check"></div>
-			<noscript><p class="hint">This form needs JavaScript for its spam check. Without it, please email us at the address below.</p></noscript>
+			<noscript><p class="hint">This form needs JavaScript for its spam check. Please turn it on to send a message.</p></noscript>
 			<p class="form-status" role="status" aria-live="polite"></p>
 			<div class="btn-row">
 				<button class="btn" type="submit">Send message</button>
@@ -123,7 +122,7 @@ const groups = ['Services', 'Products', 'Other'] as const;
 			if (!widget || !turnstile()?.getResponse(widget)) {
 				status.textContent = widget && !checkFailed
 					? 'Please wait for the spam check above to finish, then send again.'
-					: 'The spam check couldn’t finish. Wait a moment or reload the page, or email us directly.';
+					: 'The spam check couldn’t finish. Please reload the page and try again.';
 				status.dataset.state = 'error';
 				return;
 			}
