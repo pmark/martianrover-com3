@@ -11,8 +11,7 @@ const groups = ['Services', 'Products', 'Other'] as const;
 		<h1>Contact <span class="tone">Mark</span></h1>
 		<p class="lede">Tell me about your project, ask a question or get help with an app. Choose a topic and your message will come straight to me.</p>
 
-		<!-- Works without JavaScript: the server answers a plain form post with the
-		     thank-you page. With JavaScript the page sends it in place. -->
+		<!-- The Turnstile bot check needs JavaScript, so the form does too. The server verifies the check on every message. -->
 		<form class="contact-form" method="post" action="/api/contact" novalidate>
 			<div class="field">
 				<label for="topic">Topic</label>
@@ -52,6 +51,8 @@ const groups = ['Services', 'Products', 'Other'] as const;
 				<input id="website" name="website" type="text" tabindex="-1" autocomplete="off" />
 			</div>
 			<input type="hidden" name="started" value="" />
+			<div class="bot-check"></div>
+			<noscript><p class="hint">This form needs JavaScript for its spam check. Please turn it on to send a message.</p></noscript>
 			<p class="form-status" role="status" aria-live="polite"></p>
 			<div class="btn-row">
 				<button class="btn" type="submit">Send message</button>
@@ -62,13 +63,50 @@ const groups = ['Services', 'Products', 'Other'] as const;
 </Base>
 
 <script>
+	import { TURNSTILE_SITE_KEY, TURNSTILE_TEST_SITE_KEY } from '../../consts';
+
+	interface Turnstile {
+		render(el: HTMLElement, options: Record<string, unknown>): string | undefined;
+		getResponse(id: string): string | undefined;
+		reset(id: string): void;
+	}
+
 	const form = document.querySelector<HTMLFormElement>('.contact-form');
 	const status = form?.querySelector<HTMLElement>('.form-status');
 	const topic = form?.querySelector<HTMLSelectElement>('#topic');
 
 	// /contact/?topic=midi-opener preselects the topic.
 	const wanted = new URLSearchParams(location.search).get('topic');
-	if (topic && wanted && [...topic.options].some((o) => o.value === wanted)) topic.value = wanted;
+	const preselect = () => {
+		if (topic && wanted && [...topic.options].some((o) => o.value === wanted)) topic.value = wanted;
+	};
+	preselect();
+
+	// Cloudflare Turnstile. It adds a hidden cf-turnstile-response field to the
+	// form, which the Worker verifies. A token works once and is renewed on expiry.
+	const checkBox = form?.querySelector<HTMLElement>('.bot-check');
+	const turnstile = () => (window as unknown as { turnstile?: Turnstile }).turnstile;
+	let widget: string | undefined;
+	let checkFailed = false;
+	if (checkBox) {
+		const script = document.createElement('script');
+		script.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
+		script.async = true;
+		script.onload = () => {
+			const local = ['localhost', '127.0.0.1'].includes(location.hostname);
+			widget = turnstile()?.render(checkBox, {
+				sitekey: local ? TURNSTILE_TEST_SITE_KEY : TURNSTILE_SITE_KEY,
+				theme: document.documentElement.dataset.theme ?? 'auto',
+				// The flexible size needs 300px; the smallest phones have less.
+				size: checkBox.clientWidth < 300 ? 'compact' : 'flexible',
+				callback: () => (checkFailed = false),
+				'error-callback': () => {
+					checkFailed = true;
+				},
+			});
+		};
+		document.head.append(script);
+	}
 
 	if (form && status) {
 		form.querySelector<HTMLInputElement>('input[name="started"]')!.value = String(Date.now());
@@ -81,6 +119,13 @@ const groups = ['Services', 'Products', 'Other'] as const;
 				invalid.focus();
 				return;
 			}
+			if (!widget || !turnstile()?.getResponse(widget)) {
+				status.textContent = widget && !checkFailed
+					? 'Please wait for the spam check above to finish, then send again.'
+					: 'The spam check couldn’t finish. Please reload the page and try again.';
+				status.dataset.state = 'error';
+				return;
+			}
 			const button = form.querySelector<HTMLButtonElement>('button[type="submit"]')!;
 			button.disabled = true;
 			status.dataset.state = '';
@@ -90,7 +135,7 @@ const groups = ['Services', 'Products', 'Other'] as const;
 				const body = await res.json().catch(() => ({}));
 				if (!res.ok) throw new Error(body.error || 'Something went wrong.');
 				form.reset();
-				if (topic && wanted) topic.value = wanted;
+				preselect();
 				status.dataset.state = 'ok';
 				status.textContent = 'Thanks, your message is on its way. I’ll reply by email.';
 			} catch (error) {
@@ -98,6 +143,7 @@ const groups = ['Services', 'Products', 'Other'] as const;
 				status.textContent = `${error instanceof Error ? error.message : 'Something went wrong.'} Please check your message and try again.`;
 			} finally {
 				button.disabled = false;
+				turnstile()?.reset(widget);
 			}
 		});
 	}
