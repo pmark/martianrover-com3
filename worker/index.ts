@@ -2,7 +2,8 @@
   Everything is static assets except the paths in wrangler.jsonc
   `run_worker_first`:
 
-  - POST /api/contact: the contact form. Stores the message in D1, then
+  - POST /api/contact: the contact form. Checks the Turnstile token with
+    Cloudflare (TURNSTILE_SECRET), stores the message in D1, then
     emails it through Cloudflare Email Routing to CONTACT_TO (a verified
     destination, kept as a secret so it isn't in this public repo).
   - Exact-path .html URLs other systems link to (the App Store's privacy
@@ -21,6 +22,7 @@ interface Env {
 	DB: D1Database;
 	EMAIL: SendEmail;
 	CONTACT_TO: string;
+	TURNSTILE_SECRET: string;
 	EVENTS?: EventDataset;
 }
 
@@ -76,6 +78,11 @@ async function contact(request: Request, env: Env): Promise<Response> {
 	if (!/^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]+$/.test(email) || email.length > 254) return fail('Please enter a valid email address.');
 	if (message.length < 10 || message.length > 5000) return fail('Please write a message of at least 10 characters.');
 
+	// Last, because a token works only once: a typo above shouldn't spend it.
+	const human = await verifyTurnstile(field('cf-turnstile-response'), env.TURNSTILE_SECRET, request.headers.get('CF-Connecting-IP'));
+	if (human === 'unavailable') return fail('The spam check is unavailable right now.', 503);
+	if (human === 'failed') return fail('The spam check did not pass. Please try again.', 403);
+
 	const id = crypto.randomUUID();
 	const createdAt = new Date().toISOString();
 	try {
@@ -107,6 +114,32 @@ async function contact(request: Request, env: Env): Promise<Response> {
 		console.error('contact: email failed', error);
 	}
 	return done();
+}
+
+/** Fails closed: a message is accepted only when Cloudflare confirms the token. */
+async function verifyTurnstile(token: string, secret: string | undefined, ip: string | null): Promise<'passed' | 'failed' | 'unavailable'> {
+	if (!token || token.length > 2048) return 'failed';
+	if (!secret) {
+		console.error('contact: TURNSTILE_SECRET is not set');
+		return 'unavailable';
+	}
+	try {
+		const res = await fetch('https://challenges.cloudflare.com/turnstile/v0/siteverify', {
+			method: 'POST',
+			headers: { 'Content-Type': 'application/json' },
+			body: JSON.stringify({ secret, response: token, ...(ip ? { remoteip: ip } : {}) }),
+			signal: AbortSignal.timeout(8000),
+		});
+		const result = await res.json<{ success: boolean; 'error-codes'?: string[] }>();
+		if (result.success === true) return 'passed';
+		const codes = result['error-codes'] ?? [];
+		console.warn('contact: turnstile rejected', codes);
+		// Our key or Cloudflare's service is at fault, not the visitor.
+		return codes.some((c) => c === 'internal-error' || c.endsWith('-input-secret')) ? 'unavailable' : 'failed';
+	} catch (error) {
+		console.error('contact: turnstile check failed', error);
+		return 'unavailable';
+	}
 }
 
 function encodeWord(text: string): string {
