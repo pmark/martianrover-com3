@@ -1,24 +1,14 @@
 ---
-import { CONTACT_EMAIL } from '../../consts';
 import Base from '../../layouts/Base.astro';
 ---
 
-<Base title="Privacy · MartianRover" description="What martianrover.com collects: anonymous visit counts and what you send through the contact form.">
+<Base title="Privacy · MartianRover" description="What martianrover.com collects: only what you send through the contact form.">
 	<div class="wrap">
 		<p class="eyebrow">Privacy</p>
 		<h1>This site’s privacy</h1>
 		<p>
-			martianrover.com has no accounts and no advertising, and it sets no cookies. Your theme choice and the sky’s
-			position are kept in your own browser’s storage and never leave it.
-		</p>
-		<h2>Visit counts</h2>
-		<p>
-			We use Cloudflare Web Analytics to count visits and see which pages are read and which sites link here. It sets
-			no cookies, doesn’t fingerprint your browser and doesn’t follow you across other sites. We see only totals.
-		</p>
-		<p>
-			The site also keeps anonymous counts of a few actions: a contact message being sent, with its topic, and a click
-			on an App Store link, with the app’s name. Each count holds only the action and the time; nothing about you.
+			martianrover.com has no accounts, no analytics and no advertising, and it sets no cookies. Your theme choice and
+			the sky’s position are kept in your own browser’s storage and never leave it.
 		</p>
 		<h2>The contact form</h2>
 		<p>
@@ -38,6 +28,6 @@ import Base from '../../layouts/Base.astro';
 		</p>
 		<h2>The apps</h2>
 		<p>Each app has its own policy: <a href="/midi-opener/privacy_policy.html">MIDI Opener</a>.</p>
-		<p>Questions or deletion requests: <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>.</p>
+		<p>For questions or deletion requests, use the <a href="/contact/?topic=other">contact form</a>.</p>
 	</div>
 </Base>

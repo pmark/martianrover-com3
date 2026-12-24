@@ -1,16 +1,15 @@
 ---
-import { CONTACT_EMAIL } from '../../consts';
 import { contactTopics } from '../../data/products';
 import Base from '../../layouts/Base.astro';
 
-const groups = ['Products', 'Services', 'Other'] as const;
+const groups = ['Services', 'Products', 'Other'] as const;
 ---
 
-<Base title="Contact MartianRover · support and new projects" description="Get support for MIDI Opener, Choreoloop, Arcadia Mission Control or Number Trek, or tell us about an app or website you want built.">
+<Base title="Contact MartianRover · support and new projects" description="Get support for MIDI Opener, Choreoloop, Arcadia Mission Control or Number Trek, or talk to Mark about your software project.">
 	<div class="wrap">
 		<p class="eyebrow">Contact</p>
-		<h1>Write to <span class="tone">MartianRover</span></h1>
-		<p class="lede">Questions about an app, a problem to report, or a project you want built. Pick a topic and your message comes straight to us.</p>
+		<h1>Contact <span class="tone">Mark</span></h1>
+		<p class="lede">Tell me about your project, ask a question or get help with an app. Choose a topic and your message will come straight to me.</p>
 
 		<!-- The Turnstile bot check needs JavaScript, so without it people are sent
 		     to email instead. The server verifies the check on every message. -->
@@ -59,7 +58,7 @@ const groups = ['Products', 'Services', 'Other'] as const;
 			<div class="btn-row">
 				<button class="btn" type="submit">Send message</button>
 			</div>
-			<p class="btn-note">Or email <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>. See <a href="/privacy/">privacy</a> for what we keep.</p>
+			<p class="btn-note">See the <a href="/privacy/">privacy policy</a> for what we keep.</p>
 		</form>
 	</div>
 </Base>
@@ -139,10 +138,10 @@ const groups = ['Products', 'Services', 'Other'] as const;
 				form.reset();
 				preselect();
 				status.dataset.state = 'ok';
-				status.textContent = 'Thanks, your message is on its way. We’ll reply by email.';
+				status.textContent = 'Thanks, your message is on its way. I’ll reply by email.';
 			} catch (error) {
 				status.dataset.state = 'error';
-				status.textContent = `${error instanceof Error ? error.message : 'Something went wrong.'} You can also email us directly.`;
+				status.textContent = `${error instanceof Error ? error.message : 'Something went wrong.'} Please check your message and try again.`;
 			} finally {
 				button.disabled = false;
 				turnstile()?.reset(widget);

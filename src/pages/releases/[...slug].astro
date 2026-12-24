@@ -16,9 +16,9 @@ const fmt = new Intl.DateTimeFormat('en-US', { dateStyle: 'long', timeZone: 'UTC
 ---
 
 <Base
-	title={`${release.data.title} · MartianRover releases`}
+	title={`${product?.name ?? release.data.product}${release.data.version ? ` v${release.data.version}` : ''} · ${release.data.title} · MartianRover`}
 	description={release.data.summary}
-	article={{ published: release.data.date }}
+	article={{ published: release.data.date, headline: release.data.title }}
 >
 	<article class="wrap release">
 		<p class="eyebrow">

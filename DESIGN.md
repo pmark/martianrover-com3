@@ -6,6 +6,10 @@ This file is adapted from Arcadia's `DESIGN.md` (the Arcadia web app's design sy
 
 The source of truth for values is [`src/styles/tokens.css`](src/styles/tokens.css). This file says what the tokens mean and the rules for using them.
 
+## Studio homepage
+
+The consulting homepage uses a static dusk illustration in both color schemes. Twin rover tracks lead toward the horizon, with the crop positioned to keep them visible on narrow screens. Small paired tread marks introduce section labels. Keep the orbit mark, local fonts and rust accents across the site. The homepage uses full-width sections, open columns, authentic screenshots and compact rectangular actions. The panel and simulated sky patterns below apply to detail pages. Navigation sits over the opening sky on the homepage and on a solid surface elsewhere.
+
 ## 1. Five rules
 
 1. **Tokens or nothing.** A component never contains a raw colour, size, duration, shadow or font. It uses a token from `tokens.css`. The exceptions are the sky, stars and ground, which draw procedurally from their own keyframe tables (`src/lib/sol-phase.ts`, `Footer.astro`).
@@ -23,7 +27,7 @@ In Arcadia's model a theme resolves `base (Arcadia) → portfolio → Project`, 
 | `--color-brand-accent` | Rust, unchanged from the Arcadia base: `#c43f16` light, `#ff6a33` dark |
 | tint | None. Panels stay neutral so the sky carries the colour |
 | mark | Treads in orbit (`RoverMark.astro`, `public/favicon.svg`): a rust Mars (`--color-brand-accent`) crossed by two black rover tracks (`--color-brand-tread`), inside a thin Arcadia-blue orbit (`--color-brand-orbit`), the blue that ties MartianRover to Arcadia Mission Control |
-| name | MartianRover, set as a two-tone wordmark with "Martian" in `--color-brand-accent-text` |
+| name | MartianRover, set as a single-color wordmark beside the orbit |
 
 The sky is shared with Arcadia and never themed.
 
@@ -33,7 +37,7 @@ The sky is shared with Arcadia and never themed.
 
 | Group | Tokens | Use |
 |---|---|---|
-| surface | `canvas`, `panel`, `raised`, `card`, `sunken`, `bubble` | `canvas` is the fallback behind the sky. `panel` is translucent (80% light, 82% dark) and never blurred, so stars show through. `raised` is near-solid, for the sticky header. `card` is a soft fill inside a panel |
+| surface | `canvas`, `panel`, `raised`, `card`, `sunken`, `bubble` | `canvas` is the fallback behind the sky. `panel` is translucent (80% light, 82% dark) and never blurred, so stars show through. `raised` is near-solid, for the detail page header. `card` is a soft fill inside a panel |
 | ink | `primary`, `secondary`, `muted` | Text and glyphs on surfaces |
 | line | `subtle`, `focus`, `bubble` | Hairlines, the blue focus ring |
 | status | `done`, `working`, `waiting`, `attention` | State of a release or product. Never brand-tinted |
@@ -74,7 +78,7 @@ A heading may set one phrase in `--color-brand-accent-text` (`<span class="tone"
 
 ### Layers
 
-Scene (the sky and stars, fixed canvases behind everything), View (the panels), and the sticky header, which alone uses a 16 px blur so text scrolling under it doesn't show through. The page ends by landing on the Mars ground, where the rover tracks head off toward the horizon.
+Scene (the sky and stars, fixed canvases behind everything), View (the panels), and a compact header that scrolls with the page. The page ends by landing on the Mars ground, where the rover tracks head off toward the horizon.
 
 ### Motion
 
@@ -93,7 +97,7 @@ Scene (the sky and stars, fixed canvases behind everything), View (the panels), 
 ## 5. Content rules
 
 - Every claim is real. No invented clients, metrics, testimonials or ratings. If a link isn't known yet, say so ("App Store link coming soon") rather than ship a placeholder.
-- Releases are short and user-facing: what changed and why it matters to someone using the product. Arcadia's process notes and essays go to [Field Notes](https://pmark.github.io/arcadia/), which the site links to and never duplicates.
+- Releases are short and user-facing: what changed and why it matters to someone using the product. Arcadia's process notes and essays go to [Field Notes](https://pmark.github.io/arcadia/), where the homepage gets recent titles, dates and links.
 - URLs that other systems point at are permanent: `/midi-opener/` and `/midi-opener/privacy_policy.html` are linked from the App Store.
 
 ## 6. Accessibility floor
