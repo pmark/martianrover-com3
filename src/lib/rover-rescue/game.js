@@ -95,8 +95,6 @@ const input = { x: 0, y: 0, boost: false, push: 0 }, keys = {};
 const coat = () => { rover.c.color.set(COLORS[paint]); $("paint").firstElementChild.style.background = COLORS[paint]; }; coat();
 function begin() {
   d = ditchFor(n); s = newRover(d); stuck = 0; won = slid = helping = false; input.push = 0; stage.focus({ preventScroll: true });
-  // Keep the furthest ditch reached, so a friend's challenge never loses their place.
-  if (n > (parseInt(store.get("rover-ditch") ?? "") || 0)) store.set("rover-ditch", n);
   shapeGround(d); const g = goalOf(d); goal.position.set(g.x, height(d, g.x, g.z), g.z); home.position.set(6.5, height(d, 6.5, g.z - 3) - 0.1, g.z - 3);
   bots.forEach((b, i) => { b.x = i ? 4 : -4; b.z = -(d.floor + d.wall + 1.6); });
   for (let i = 0; i < 60; i++) { const h = k => { const q = Math.sin((i + n * 60) * 12.9 + k * 78.2) * 43758.5; return q - Math.floor(q); }, a = h(1) * 6.283, r = 38 + h(2) * 50, k = 0.5 + h(3) ** 2 * 3; dummy.position.set(Math.cos(a) * r, height(d, Math.cos(a) * r, Math.sin(a) * r), Math.sin(a) * r); dummy.rotation.set(h(4) * 6, h(5) * 6, 0); dummy.scale.set(k, k * 0.75, k); dummy.updateMatrix(); rocks.setMatrixAt(i, dummy.matrix); }
@@ -177,10 +175,11 @@ root.addEventListener("touchstart", e => { const b = e.target.closest?.("button"
 root.addEventListener("selectstart", e => e.preventDefault());
 root.addEventListener("touchmove", e => e.preventDefault(), { passive: false }); root.addEventListener("gesturestart", e => e.preventDefault());
 const key = e => e.key.length === 1 ? e.key.toLowerCase() : e.key;
-root.addEventListener("keydown", e => { const onButton = e.target.closest?.("button") && e.target !== $("boost"); keys[key(e)] = true; if (e.key.startsWith("Arrow")) e.preventDefault(); if (e.key === " " && !onButton) { e.preventDefault(); boost(true); } wake(); });
+root.addEventListener("keydown", e => { const onButton = e.target.closest?.("button") && e.target !== $("boost"); keys[key(e)] = true; if (e.key.startsWith("Arrow") || (onButton && e.repeat)) e.preventDefault(); /* a boost key still held at the win must not press Next */ if (e.key === " " && !onButton) { e.preventDefault(); boost(true); } wake(); });
 root.addEventListener("keyup", e => { keys[key(e)] = false; if (e.key === " ") boost(false); });
 const calm = () => { for (const k in keys) keys[k] = false; boost(false); if (held !== null) drop({ pointerId: held }); }; addEventListener("blur", calm); document.addEventListener("visibilitychange", () => { if (document.hidden) { calm(); ac?.suspend(); } else if (open) ac?.resume().catch(() => {}); });
-$("next").addEventListener("click", () => { n++; begin(); }); $("again").addEventListener("click", begin);
+// Only winning moves their saved place, and only forward, so a friend's challenge link can't change it.
+$("next").addEventListener("click", () => { n++; if (n > (parseInt(store.get("rover-ditch") ?? "") || 0)) store.set("rover-ditch", n); begin(); }); $("again").addEventListener("click", begin);
 $("paint").addEventListener("click", () => { paint = (paint + 1) % COLORS.length; store.set("rover-paint", paint); coat(); tune([660]); stage.focus({ preventScroll: true }); });
 $("mute").addEventListener("click", () => { muted = !muted; store.set("rover-mute", muted ? "1" : "0"); showMute(); stage.focus({ preventScroll: true }); });
 
