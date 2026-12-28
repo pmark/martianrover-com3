@@ -116,6 +116,8 @@ function aim(t) {
   sun.target.position.set(s.x, 0, s.z - 4); sun.position.set(s.x - 20, 21, s.z + 3);
 }
 function win() {
+  // Their place moves on only when they win the ditch they were up to, so a friend's challenge never skips any.
+  if (n === (parseInt(store.get("rover-ditch") ?? "") || 0)) store.set("rover-ditch", n + 1);
   won = true; input.x = input.y = 0; input.boost = false; $("boost").classList.remove("on"); root.classList.add("won"); $("cheer").textContent = ["You did it!", "Rover rescued!", "Great driving!", "Super star!"][n % 4]; say(""); tune([523, 659, 784, 1047, 784, 1047]);
   for (let i = 0; i < 130; i++) toss(s.x, s.y + 2, s.z, (Math.random() - 0.5) * 12, 6 + Math.random() * 9, (Math.random() - 0.5) * 12, party[i % 6], 2 + Math.random() * 1.5, 1.7);
   setTimeout(() => { if (won && open) { $("win").hidden = false; $("next").focus({ preventScroll: true }); } }, 900);
@@ -179,8 +181,7 @@ root.addEventListener("keydown", e => { const onButton = e.target.closest?.("but
 // On the page, not the dialog: a win hides the focused button, and a release in that gap still counts.
 document.addEventListener("keyup", e => { keys[key(e)] = false; if (e.key === " ") boost(false); });
 const calm = () => { for (const k in keys) keys[k] = false; boost(false); if (held !== null) drop({ pointerId: held }); }; addEventListener("blur", calm); document.addEventListener("visibilitychange", () => { if (document.hidden) { calm(); ac?.suspend(); } else if (open) ac?.resume().catch(() => {}); });
-// Their place moves on only when they win the ditch they were up to, so a friend's challenge never skips any.
-$("next").addEventListener("click", () => { if (n === (parseInt(store.get("rover-ditch") ?? "") || 0)) store.set("rover-ditch", n + 1); n++; begin(); }); $("again").addEventListener("click", begin);
+$("next").addEventListener("click", () => { n++; begin(); }); $("again").addEventListener("click", begin);
 $("paint").addEventListener("click", () => { paint = (paint + 1) % COLORS.length; store.set("rover-paint", paint); coat(); tune([660]); stage.focus({ preventScroll: true }); });
 $("mute").addEventListener("click", () => { muted = !muted; store.set("rover-mute", muted ? "1" : "0"); showMute(); stage.focus({ preventScroll: true }); });
 
