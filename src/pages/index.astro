@@ -2,7 +2,7 @@
 import { getCollection } from 'astro:content';
 import AppFeature from '../components/AppFeature.astro';
 import ReleaseRoute from '../components/ReleaseRoute.astro';
-import { FIELD_NOTES_FEED, FIELD_NOTES_URL, SITE_DESCRIPTION } from '../consts';
+import { FIELD_NOTES_FEED, FIELD_NOTES_URL, LAUNCH_WEEK_PRICE, SITE_DESCRIPTION } from '../consts';
 import { products } from '../data/products';
 import { recentNotes } from '../lib/field-notes';
 import Base from '../layouts/Base.astro';
@@ -60,7 +60,7 @@ const fmt = new Intl.DateTimeFormat('en-US', { year: 'numeric', month: 'short', 
 							Release
 						</h3>
 						<p>We’ll give planning and coding agents separate jobs, then make the build and tests repeatable. I’ll help clear the blockers and put a checklist in your hands. You decide when to release.</p>
-						<a class="more" href="/launch-week/">Launch Week, $950 fixed →</a>
+						<a class="more" href="/launch-week/">Launch Week, ${LAUNCH_WEEK_PRICE} fixed →</a>
 					</article>
 					<article>
 						<h3>

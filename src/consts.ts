@@ -19,3 +19,6 @@ export const TURNSTILE_TEST_SITE_KEY = '1x00000000000000000000AA';
 export const PRODUCTION_HOSTS = ['martianrover.com', 'www.martianrover.com'];
 /** The site's key in the shared `site_events` Analytics Engine dataset. */
 export const ANALYTICS_SITE = 'martianrover';
+
+/** Launch Week's fixed price in US dollars, shown on its page, the home page and in search data. */
+export const LAUNCH_WEEK_PRICE = 950;

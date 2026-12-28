@@ -1,14 +1,15 @@
 ---
 /*
   Launch Week: the fixed-price version of the Release service on the home page.
-  The price and the list of what's included live here and nowhere else.
+  The price comes from consts.ts, which the home page uses too.
 */
+import { LAUNCH_WEEK_PRICE } from '../../consts';
 import { organizationId, safeJson } from '../../lib/seo';
 import Base from '../../layouts/Base.astro';
 
 const contact = '/contact/?topic=consultation&offer=launch-week';
 const title = 'Launch Week: get your nearly finished web app live · MartianRover';
-const description = 'A fixed-price launch for a nearly finished web app. I clear up to three blockers and put it live on your own domain and accounts for $950.';
+const description = `A fixed-price launch for a nearly finished web app. I clear up to three blockers and put it live on your own domain and accounts for $${LAUNCH_WEEK_PRICE}.`;
 const included = [
 	{ name: 'A written “done” list', text: 'We agree what launched means before you pay.' },
 	{ name: 'Up to three blockers fixed', text: 'The problems standing between your app and its first visitors.' },
@@ -30,7 +31,7 @@ const jsonLd = {
 	description,
 	url: new URL('/launch-week/', Astro.site).href,
 	provider: { '@id': organizationId },
-	offers: { '@type': 'Offer', price: '950', priceCurrency: 'USD' },
+	offers: { '@type': 'Offer', price: String(LAUNCH_WEEK_PRICE), priceCurrency: 'USD' },
 };
 ---
 
@@ -40,7 +41,7 @@ const jsonLd = {
 		<p class="eyebrow">Arcadia launch services</p>
 		<h1>Launch <span class="tone">Week</span></h1>
 		<p class="lede">Your web app is nearly finished. I’ll clear what’s in the way and put it live on your own domain, for a fixed price.</p>
-		<p class="price"><strong>$950</strong> <span>fixed, for up to 6 hours of my work</span></p>
+		<p class="price"><strong>${LAUNCH_WEEK_PRICE}</strong> <span>fixed, for up to 6 hours of my work</span></p>
 		<div class="btn-row">
 			<a class="btn" href={contact}>Ask for a free fit check</a>
 		</div>
@@ -72,7 +73,7 @@ const jsonLd = {
 		<section aria-labelledby="fit">
 			<h2 id="fit">Is it right for you?</h2>
 			<p>It suits a web app or website that mostly works, built with a coding agent or by hand, with a person who can make decisions during the launch.</p>
-			<p>I don’t take on apps for children, health data or apps that already hold sensitive data. App Store releases and rewrites don’t fit in Launch Week either. <a href="/contact/?topic=consultation">Write to me</a> about those two and we’ll talk.</p>
+			<p class="limits">I don’t take on apps for children, health data or apps that already hold sensitive data. App Store releases and rewrites don’t fit in Launch Week either. <a href="/contact/?topic=consultation">Write to me</a> about those two and we’ll talk.</p>
 		</section>
 
 		<section aria-labelledby="questions">
@@ -80,7 +81,7 @@ const jsonLd = {
 			<h3>Who owns everything?</h3>
 			<p>You do: the code, the domain and the hosting account. You pay the hosting company directly, and you can remove my access whenever you like.</p>
 			<h3>What if it needs more time?</h3>
-			<p>I’ll stop and give you a price in writing. Nothing extra starts until you say yes.</p>
+			<p>If the list we agreed needs more than 6 hours, I’ll stop and give you a price in writing for the rest. You can say yes, or stop there and get your money back.</p>
 			<h3>Can I get my money back?</h3>
 			<p>Yes, in full, before work starts or if I can’t meet the “done” list we agreed.</p>
 			<h3>Will you look after it afterward?</h3>
@@ -110,6 +111,10 @@ const jsonLd = {
 	.price strong {
 		font: 700 clamp(2.5rem, 9vw, 3.5rem) / 1 var(--font-display);
 		color: var(--color-ink-primary);
+	}
+	/* A comfortable tap area without changing the line height. */
+	.limits a {
+		padding-block: 0.8rem;
 	}
 	.steps {
 		display: grid;
