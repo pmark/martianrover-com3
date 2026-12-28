@@ -138,6 +138,25 @@
 }
 .studio .columns p, .studio .split p, #contact p:not(.kicker) { color: var(--color-ink-secondary); }
 .studio .columns p { margin: 0; font-size: 1rem; }
+.doors {
+	display: grid;
+	grid-template-columns: 1fr 1fr;
+	margin-top: clamp(2.5rem, 4vw, 4rem);
+	background: var(--studio-tint);
+	border-radius: var(--studio-radius);
+}
+.doors > div { padding: clamp(1.5rem, 3vw, 2.5rem); }
+.doors > div + div { border-left: 1px solid var(--color-line-subtle); }
+.doors h3 { font-size: clamp(1.35rem, 1.8vw, 1.7rem); letter-spacing: -0.035em; }
+.doors p { color: var(--color-ink-secondary); margin-bottom: 0.75rem; }
+#rover-rescue .split { align-items: center; gap: clamp(2rem, 5vw, 5rem); }
+#rover-rescue .kicker { color: var(--color-brand-accent-text); }
+#rover-rescue img {
+	display: block;
+	width: 100%;
+	height: auto;
+	border-radius: var(--studio-radius);
+}
 #proof, .journal { background: var(--studio-tint); }
 #proof .app-feature { padding-block: clamp(2rem, 4vw, 4rem); }
 #proof .btn { border-radius: var(--studio-radius); font-size: 1rem; padding: 0.75rem 1rem; }
@@ -204,6 +223,8 @@
 	.introduction { display: block; }
 	.introduction h2 { margin-bottom: 1rem; }
 	.studio .columns, .studio .split { grid-template-columns: 1fr; }
+	.doors { grid-template-columns: 1fr; }
+	.doors > div + div { border-left: 0; border-top: 1px solid var(--color-line-subtle); }
 	.studio .stages article, .studio #web article {
 		display: grid;
 		grid-template-columns: 1fr 2fr;

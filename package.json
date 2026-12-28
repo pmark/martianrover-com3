@@ -13,14 +13,15 @@
     "deploy": "astro build && wrangler deploy",
     "check": "astro check",
     "astro": "astro",
-    "pre-pr": "pnpm build && pnpm check && node scripts/check-site.mjs"
+    "pre-pr": "pnpm build && pnpm check && node scripts/check-site.mjs && node scripts/check-rover.mjs"
   },
   "dependencies": {
     "@astrojs/rss": "^4.0.20",
     "@astrojs/sitemap": "^3.7.8",
     "astro": "^7.5.1",
     "fast-xml-parser": "5.12.1",
-    "site-analytics": "github:pmark/site-analytics#cc3eac477025811e65a32789a49e995f2f50b944"
+    "site-analytics": "github:pmark/site-analytics#cc3eac477025811e65a32789a49e995f2f50b944",
+    "three": "0.170.0"
   },
   "devDependencies": {
     "@astrojs/check": "^0.9.12",

@@ -12,7 +12,7 @@ The consulting homepage uses a static dusk illustration in both color schemes. T
 
 ## 1. Five rules
 
-1. **Tokens or nothing.** A component never contains a raw colour, size, duration, shadow or font. It uses a token from `tokens.css`. The exceptions are the sky, stars and ground, which draw procedurally from their own keyframe tables (`src/lib/sol-phase.ts`, `Footer.astro`).
+1. **Tokens or nothing.** A component never contains a raw colour, size, duration, shadow or font. It uses a token from `tokens.css`. The exceptions are the sky, stars and ground, which draw procedurally from their own keyframe tables (`src/lib/sol-phase.ts`, `Footer.astro`), and the Rover Rescue game screen (`RoverGame.astro`, `src/lib/rover-rescue/`), which is its own world and looks the same in both schemes. Children play it, so that screen carries no ads and no links out.
 2. **Semantic names only.** Components ask for a role (`--color-status-done`, `--space-gap-related`), never a value.
 3. **Brand orients, status informs.** Rust means MartianRover. It is never a status colour.
 4. **Show before you say.** If a fact can be a shape, a picture or a position, draw it: the app's real icon at home-screen size, its real screenshot in a device frame, releases as a route of stops.
