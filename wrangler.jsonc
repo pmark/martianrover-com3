@@ -27,8 +27,8 @@
   // Unrestricted binding: it can send only to Email Routing's verified
   // destination addresses. The destination is the CONTACT_TO secret.
   "send_email": [{ "name": "EMAIL" }],
-  // Opt in to anonymous event counts only after updating the privacy policy.
-  // "analytics_engine_datasets": [{ "binding": "EVENTS", "dataset": "site_events" }],
+  // Anonymous event counts for the shared portfolio report.
+  "analytics_engine_datasets": [{ "binding": "EVENTS", "dataset": "site_events" }],
   "observability": { "enabled": true },
   // Keep the workers.dev preview alongside the real domain.
   "workers_dev": true,

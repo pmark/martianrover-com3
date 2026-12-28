@@ -1,0 +1,160 @@
+---
+/*
+  Rover Rescue's own page, and the address people share. The game is the way
+  in; the ditches are real ways projects get stuck, so each one leads to the
+  contact form with that ditch filled in.
+*/
+import { organizationId, safeJson } from '../../lib/seo';
+import RoverGame from '../../components/RoverGame.astro';
+import { ditches } from '../../data/ditches';
+import { productBySlug } from '../../data/products';
+import Base from '../../layouts/Base.astro';
+
+const ppn = productBySlug('private-practice-now')!;
+const trek = productBySlug('number-trek')!;
+const title = 'Rover Rescue: get a stuck Mars rover out of the ditch';
+const description = 'A free game for phones and computers. Rock the rover, hit boost and climb out. Then see how real software projects get out of the same ditches.';
+const cover = { src: '/rover-rescue/cover.jpg', alt: 'A red six-wheeled rover at the bottom of a ditch on Mars, with a gold light beyond the rim' };
+const jsonLd = {
+	'@context': 'https://schema.org',
+	'@type': 'VideoGame',
+	name: 'Rover Rescue',
+	description,
+	url: new URL('/rover-rescue/', Astro.site).href,
+	image: new URL(cover.src, Astro.site).href,
+	gamePlatform: 'Web browser',
+	applicationCategory: 'Game',
+	operatingSystem: 'Any',
+	offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+	publisher: { '@id': organizationId },
+};
+---
+
+<Base title={title} description={description} image={cover}>
+	<script slot="head" type="application/ld+json" set:html={safeJson(jsonLd)} />
+	<div class="wrap">
+		<p class="eyebrow">A free game from MartianRover</p>
+		<h1>Rover <span class="tone">Rescue</span></h1>
+		<p class="lede">The rover is stuck in a ditch. Rock it back, hit boost and climb out. Every ditch is deeper than the last.</p>
+		<div class="cover">
+			<img src={cover.src} alt={cover.alt} width="1200" height="630" fetchpriority="high" />
+			<button type="button" class="btn" data-play-rover hidden>Play</button>
+		</div>
+		<noscript><p>The game needs JavaScript. The rest of this page doesn’t.</p></noscript>
+		<p class="btn-note">Drag to steer, or use the arrow keys and the space bar. No ads and no accounts, and it keeps your place in your own browser.</p>
+
+		<section aria-labelledby="ditches">
+			<h2 id="ditches">Projects get stuck in ditches too</h2>
+			<p>
+				Each ditch in the game is named after a way software gets stuck. If you know one of them too well, I can help
+				you out of it. That’s what my Arcadia launch services are for. Pick yours and write to me.
+			</p>
+			<ol class="ditches">
+				{
+					ditches.map((ditch) => (
+						<li>
+							<h3>{ditch.name}</h3>
+							<p>{ditch.stuck}</p>
+							<p class="out"><strong>The way out.</strong> {ditch.out}</p>
+							<a href={`/contact/?topic=consultation&ditch=${ditch.slug}`} aria-label={`This is my ditch: ${ditch.name}`}>This is my ditch →</a>
+						</li>
+					))
+				}
+			</ol>
+			<p>From ditch 7 on, the rover needs the helper bots to push. Some projects are like that. I use <a href="https://github.com/pmark/arcadia">Arcadia</a>, my open-source system, to give coding agents one clear job each and check their work.</p>
+			<div class="btn-row">
+				<a class="btn" href="/contact/?topic=consultation">Tell me where you’re stuck</a>
+				<a class="btn btn-secondary" href="/#consultation">See how I can help</a>
+			</div>
+		</section>
+
+		<section aria-labelledby="therapists">
+			<h2 id="therapists">Therapists can skip the ditch</h2>
+			<p>
+				Private Practice Now is my website design and hosting service for therapists running a solo practice. If that’s
+				you, or someone you know, start there and leave the software to me.
+			</p>
+			<div class="btn-row">
+				<a class="btn btn-secondary" href={ppn.url}>Visit Private Practice Now ↗</a>
+			</div>
+		</section>
+
+		<section aria-labelledby="kids">
+			<h2 id="kids">Playing with a child?</h2>
+			<p><a href={trek.url}>Number Trek</a> is my math adventure for ages 5 to 11. Every question is spoken aloud, and kindergarten and grade 1 are free.</p>
+		</section>
+	</div>
+</Base>
+<RoverGame />
+
+<style>
+	.cover {
+		position: relative;
+		margin-block: 1.75rem 1rem;
+	}
+	.cover img {
+		display: block;
+		width: 100%;
+		height: auto;
+		border-radius: var(--radius-control);
+	}
+	.cover .btn {
+		position: absolute;
+		left: clamp(0.75rem, 3vw, 1.5rem);
+		bottom: clamp(0.75rem, 3vw, 1.5rem);
+		font-size: clamp(1.0625rem, 3vw, 1.25rem);
+		padding: 0.8rem clamp(1.1rem, 4vw, 2rem);
+		white-space: nowrap;
+	}
+	.cover .btn[hidden] {
+		display: none;
+	}
+	.ditches {
+		display: grid;
+		gap: 2.25rem 3rem;
+		margin: 2rem 0;
+		padding: 0;
+		list-style: none;
+		counter-reset: ditch;
+	}
+	@media (min-width: 48rem) {
+		.ditches {
+			grid-template-columns: 1fr 1fr;
+		}
+	}
+	.ditches li {
+		display: flex;
+		flex-direction: column;
+		counter-increment: ditch;
+		padding-top: 1.25rem;
+		border-top: 1px solid var(--color-line-subtle);
+	}
+	.ditches h3 {
+		font-size: 1.25rem;
+	}
+	.ditches h3::before {
+		content: 'Ditch ' counter(ditch);
+		display: block;
+		margin-bottom: 0.5rem;
+		font: 500 0.75rem/1.5 var(--font-mono);
+		letter-spacing: 0.08em;
+		text-transform: uppercase;
+		color: var(--color-ink-secondary);
+	}
+	.ditches p {
+		margin-bottom: 0.6rem;
+		color: var(--color-ink-secondary);
+	}
+	.ditches strong {
+		color: var(--color-ink-primary);
+	}
+	.ditches a {
+		display: inline-flex;
+		align-items: center;
+		align-self: start;
+		min-height: var(--size-target-min);
+		margin-top: auto;
+		font: 600 1rem/1.35 var(--font-display);
+		color: var(--color-brand-accent-text);
+	}
+</style>

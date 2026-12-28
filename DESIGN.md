@@ -12,7 +12,7 @@ The consulting homepage uses a static dusk illustration in both color schemes. T
 
 ## 1. Five rules
 
-1. **Tokens or nothing.** A component never contains a raw colour, size, duration, shadow or font. It uses a token from `tokens.css`. The exceptions are the sky, stars and ground, which draw procedurally from their own keyframe tables (`src/lib/sol-phase.ts`, `Footer.astro`).
+1. **Tokens or nothing.** A component never contains a raw colour, size, duration, shadow or font. It uses a token from `tokens.css`. The exceptions are the sky, stars and ground, which draw procedurally from their own keyframe tables (`src/lib/sol-phase.ts`, `Footer.astro`), and the Rover Rescue game screen (`RoverGame.astro`, `src/lib/rover-rescue/`), which is its own world and looks the same in both schemes. Children play it, so that screen carries no ads and no links out.
 2. **Semantic names only.** Components ask for a role (`--color-status-done`, `--space-gap-related`), never a value.
 3. **Brand orients, status informs.** Rust means MartianRover. It is never a status colour.
 4. **Show before you say.** If a fact can be a shape, a picture or a position, draw it: the app's real icon at home-screen size, its real screenshot in a device frame, releases as a route of stops.
@@ -39,7 +39,7 @@ The sky is shared with Arcadia and never themed.
 |---|---|---|
 | surface | `canvas`, `panel`, `raised`, `card`, `sunken`, `bubble` | `canvas` is the fallback behind the sky. `panel` is translucent (80% light, 82% dark) and never blurred, so stars show through. `raised` is near-solid, for the detail page header. `card` is a soft fill inside a panel |
 | ink | `primary`, `secondary`, `muted` | Text and glyphs on surfaces |
-| line | `subtle`, `focus`, `bubble` | Hairlines, the blue focus ring |
+| line | `subtle`, `control`, `focus`, `bubble` | Hairlines, the edges of form fields (3:1), the blue focus ring |
 | status | `done`, `working`, `waiting`, `attention` | State of a release or product. Never brand-tinted |
 | brand | `accent`, `accent-ink`, `accent-text`, `accent-soft` | `accent-ink` is text on an accent fill; `accent-text` is accent-coloured text on a panel; `accent-soft` is a low-alpha selected background |
 | preview | `dark` | Stand-ins for where an artifact really lives, such as a device bezel. The same in both schemes, used only behind artifacts |

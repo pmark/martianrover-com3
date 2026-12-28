@@ -94,6 +94,13 @@ export const products: Product[] = [
 		preview: '/sites/numbertrek-preview.jpg',
 	},
 	{
+		slug: 'rover-rescue',
+		name: 'Rover Rescue',
+		kind: 'web',
+		tagline: 'A free browser game about getting a stuck Mars rover out of a ditch.',
+		url: '/rover-rescue/',
+	},
+	{
 		slug: 'martianrover-com',
 		name: 'martianrover.com',
 		kind: 'web',
@@ -108,7 +115,7 @@ export const products: Product[] = [
   with their own slug preselected (/contact/?topic=midi-opener).
 */
 export const services = [
-	{ slug: 'consultation', name: 'Software consultation' },
+	{ slug: 'consultation', name: 'Arcadia launch services' },
 	{ slug: 'mobile-app', name: 'A mobile app project' },
 	{ slug: 'website', name: 'A website or web app project' },
 ];

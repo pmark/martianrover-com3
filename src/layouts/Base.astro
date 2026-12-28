@@ -4,7 +4,8 @@ import BaseHead from '../components/BaseHead.astro';
 import Footer from '../components/Footer.astro';
 import Header from '../components/Header.astro';
 import Analytics from 'site-analytics/Analytics.astro';
-import { PRODUCTION_HOSTS, WEB_ANALYTICS_TOKEN } from '../consts';
+import { PRODUCTION_HOSTS } from '../consts';
+import { WEB_ANALYTICS_TOKEN, BROWSER_EVENTS_ENABLED } from '../analytics-settings';
 
 interface Props {
 	title: string;
@@ -57,6 +58,6 @@ const { title, description, article, image, noindex, studio = false } = Astro.pr
 			}
 		</main>
 		<Footer />
-		<Analytics token={WEB_ANALYTICS_TOKEN} hosts={PRODUCTION_HOSTS} events />
+		<Analytics token={WEB_ANALYTICS_TOKEN} hosts={PRODUCTION_HOSTS} events={BROWSER_EVENTS_ENABLED} noindex={noindex} />
 	</body>
 </html>

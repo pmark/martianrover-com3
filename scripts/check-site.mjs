@@ -2,9 +2,13 @@ import assert from 'node:assert/strict';
 import { readFile, stat } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import { XMLParser } from 'fast-xml-parser';
+import { loadEnv } from 'vite';
 
 const root = resolve('dist');
 const read = (path) => readFile(resolve(root, path), 'utf8');
+const analyticsEnv = loadEnv('production', process.cwd(), 'PUBLIC_');
+const token = analyticsEnv.PUBLIC_WEB_ANALYTICS_TOKEN?.trim();
+const trackEvents = analyticsEnv.PUBLIC_ANALYTICS_EVENTS === '1';
 const parser = new XMLParser();
 const sitemap = parser.parse(await read('sitemap-0.xml'));
 const urls = sitemap.urlset.url.map((entry) => new URL(entry.loc));
@@ -19,14 +23,17 @@ for (const url of urls) {
   assert((await stat(resolve(root, path))).isFile(), `Missing page: ${url}`);
   const html = await read(path);
   assert(html.includes(`rel="canonical" href="${url.href}"`), `Canonical mismatch: ${url}`);
-  assert(!/<script\b[^>]*src=["'][^"']*cloudflareinsights\.com/i.test(html), `Analytics beacon: ${url}`);
-  assert(!/<script\b[^>]*>[\s\S]*?\/api\/event[\s\S]*?<\/script>/i.test(html), `Event tracking script: ${url}`);
+  assert.equal(/<script\b[^>]*data-token="[0-9a-f]{32}"/i.test(html), Boolean(token), `Analytics token: ${url}`);
+  assert.equal(/<script\b[^>]*data-event-endpoint="\/api\/event"/i.test(html), trackEvents, `Event tracking: ${url}`);
+  assert.equal(html.includes('data-hosts="martianrover.com www.martianrover.com"'), Boolean(token || trackEvents), `Analytics hosts: ${url}`);
   assert(!/mailto:/i.test(html), `Public mailto link: ${url}`);
   assert(!/[\w.+-]+@[\w.-]+\.[a-z]{2,}/i.test(html.replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, '')), `Public email: ${url}`);
 }
 
 for (const path of ['404.html', 'contact/thanks/index.html']) {
-  assert((await read(path)).includes('content="noindex"'), `Missing noindex: ${path}`);
+  const html = await read(path);
+  assert(html.includes('content="noindex"'), `Missing noindex: ${path}`);
+  assert(!/data-(?:token|event-endpoint)=/.test(html), `Analytics on noindex page: ${path}`);
 }
 const home = await read('index.html');
 const schemas = [...home.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)]

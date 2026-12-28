@@ -91,7 +91,7 @@ const contactHref = `/contact/?topic=${app.slug}`;
 				and iOS version you’re using.
 			</p>
 			<div class="btn-row">
-				<a class="btn" href={contactHref}>Contact {app.name} support</a>
+				<a class="btn" href={contactHref}>Get support</a>
 				{app.url && <a class="btn btn-secondary" href={app.url} data-track={`app_store_click:${app.slug}`}>Get {app.name}</a>}
 			</div>
 			{app.privacy && <p class="btn-note"><a href={app.privacy}>Privacy policy</a></p>}
@@ -102,6 +102,11 @@ const contactHref = `/contact/?topic=${app.slug}`;
 <style>
 	.app-page .eyebrow a {
 		text-decoration: none;
+	}
+	.app-page .btn-note a {
+		display: inline-flex;
+		align-items: center;
+		min-height: var(--size-target-min);
 	}
 	.app-page :global(section) {
 		padding-block: clamp(2rem, 6vw, 3.25rem);

@@ -15,12 +15,6 @@ export const MISSION_CONTROL_URL = 'https://arcadiamissioncontrol.com';
 export const TURNSTILE_SITE_KEY = '0x4AAAAAAG8shttXUeS6LHwZ';
 export const TURNSTILE_TEST_SITE_KEY = '1x00000000000000000000AA';
 
-/*
-  Analytics (shared kit: github.com/pmark/site-analytics). The beacon token is
-  public by design: it is in every page's HTML. Empty = no beacon.
-  Cloudflare → Analytics & Logs → Web Analytics → martianrover.com → Manage site.
-*/
-export const WEB_ANALYTICS_TOKEN = '';
 /** Only these hosts are measured, so workers.dev previews stay out of the report. */
 export const PRODUCTION_HOSTS = ['martianrover.com', 'www.martianrover.com'];
 /** The site's key in the shared `site_events` Analytics Engine dataset. */

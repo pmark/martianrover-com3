@@ -30,7 +30,7 @@ const fmt = new Intl.DateTimeFormat('en-US', { year: 'numeric', month: 'short', 
 					fix what’s stuck, and ship software they can maintain.
 				</p>
 				<div class="actions">
-					<a class="primary" href="/contact/">Talk about your project <span aria-hidden="true">→</span></a>
+					<a class="primary" href="/contact/?topic=consultation">Talk about your project <span aria-hidden="true">→</span></a>
 					<a class="secondary" href="#proof">See what I’ve shipped <span aria-hidden="true">↓</span></a>
 				</div>
 			</div>
@@ -38,7 +38,7 @@ const fmt = new Intl.DateTimeFormat('en-US', { year: 'numeric', month: 'short', 
 
 		<section id="consultation" aria-labelledby="help-title">
 			<div class="measure">
-				<p class="kicker">Consultation</p>
+				<p class="kicker">Arcadia launch services</p>
 				<div class="introduction">
 					<h2 id="help-title">How I can help</h2>
 					<p>
@@ -69,10 +69,22 @@ const fmt = new Intl.DateTimeFormat('en-US', { year: 'numeric', month: 'short', 
 						<p>We’ll plan maintenance alongside new features and automate recurring chores. A weekly update and a project log show what changed, why it changed and where you want to go next.</p>
 					</article>
 				</div>
+				<div class="doors">
+					<div>
+						<h3>Is your project stuck?</h3>
+						<p>Tell me what you’re building and where it stopped. I’ll read it myself and write back.</p>
+						<a class="more" href="/contact/?topic=consultation">Get launch help →</a>
+					</div>
+					<div>
+						<h3>Do you run a therapy practice?</h3>
+						<p>You don’t need a software project. Private Practice Now designs and hosts websites for therapists working solo.</p>
+						<a class="more" href="https://privatepracticenow.com">Visit Private Practice Now ↗</a>
+					</div>
+				</div>
 				<div class="consultation-questions">
 					<details>
 						<summary>What should I bring?</summary>
-						<p>Bring a short description of your goal, what works today and any error messages with secrets removed. <a href="/contact/">Tell me about your project</a>.</p>
+						<p>Bring a short description of your goal, what works today and any error messages with secrets removed. <a href="/contact/?topic=consultation">Tell me about your project</a>.</p>
 					</details>
 					<details>
 						<summary>Will we need to rewrite my code?</summary>
@@ -82,6 +94,23 @@ const fmt = new Intl.DateTimeFormat('en-US', { year: 'numeric', month: 'short', 
 						<summary>What can I delegate to coding agents?</summary>
 						<p>Codex or Claude Code can help with bounded fixes and tests. Keep ownership of the repository and review changes before release. <a href="#arcadia">Arcadia</a> helps track the work and decisions.</p>
 					</details>
+				</div>
+			</div>
+		</section>
+
+		<section id="rover-rescue" aria-labelledby="rover-title">
+			<div class="measure split">
+				<a class="cover" href="/rover-rescue/#play" tabindex="-1" aria-hidden="true">
+					<img src="/rover-rescue/cover.jpg" alt="" width="1200" height="630" loading="lazy" decoding="async" />
+				</a>
+				<div>
+					<p class="kicker">Rover Rescue</p>
+					<h2 id="rover-title">Get the rover out of the ditch</h2>
+					<p>I made a small game about being stuck. Rock the rover back, hit boost and climb out. Every ditch is named after a way real projects get stuck, and you may know one of them.</p>
+					<div class="actions">
+						<a class="primary" href="/rover-rescue/#play">Play Rover Rescue <span aria-hidden="true">→</span></a>
+						<a class="secondary" href="/rover-rescue/#ditches">Which ditch are you in?</a>
+					</div>
 				</div>
 			</div>
 		</section>
@@ -168,7 +197,7 @@ const fmt = new Intl.DateTimeFormat('en-US', { year: 'numeric', month: 'short', 
 				<h2 id="contact-title">Have a project that’s stuck?</h2>
 				<p>Tell me what you’re building, how far you’ve gotten and what’s getting in the way.</p>
 				<div class="actions">
-					<a class="primary" href="/contact/">Contact Mark <span aria-hidden="true">→</span></a>
+					<a class="primary" href="/contact/?topic=consultation">Contact Mark <span aria-hidden="true">→</span></a>
 				</div>
 			</div>
 		</section>

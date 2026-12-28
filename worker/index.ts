@@ -16,6 +16,7 @@ import { EmailMessage } from 'cloudflare:email';
 import { countEvent, handleEventBeacon, type EventDataset } from 'site-analytics/counter';
 import { ANALYTICS_SITE, PRODUCTION_HOSTS } from '../src/consts';
 import { contactTopics } from '../src/data/products';
+import { CONTACT_FIELDS, contactFieldError, type ContactField } from '../src/lib/contact-rules';
 
 interface Env {
 	ASSETS: Fetcher;
@@ -49,9 +50,9 @@ export default {
 async function contact(request: Request, env: Env): Promise<Response> {
 	if (request.method !== 'POST') return new Response('Method not allowed', { status: 405, headers: { Allow: 'POST' } });
 	const wantsJson = (request.headers.get('Accept') ?? '').includes('application/json');
-	const fail = (error: string, status = 400) =>
+	const fail = (error: string, status = 400, field?: ContactField) =>
 		wantsJson
-			? Response.json({ error }, { status })
+			? Response.json({ error, field }, { status })
 			: new Response(error, { status, headers: { 'Content-Type': 'text/plain; charset=utf-8' } });
 	const done = () =>
 		wantsJson ? Response.json({ ok: true }) : Response.redirect(new URL('/contact/thanks/', request.url).toString(), 303);
@@ -73,10 +74,11 @@ async function contact(request: Request, env: Env): Promise<Response> {
 	const started = Number(field('started'));
 	if (field('website') || (started > 0 && Date.now() - started < 2000)) return done();
 
-	if (!topics.has(topic)) return fail('Please choose a topic.');
-	if (name.length < 1 || name.length > 120) return fail('Please enter your name.');
-	if (!/^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]+$/.test(email) || email.length > 254) return fail('Please enter a valid email address.');
-	if (message.length < 10 || message.length > 5000) return fail('Please write a message of at least 10 characters.');
+	const values = { topic: topics.has(topic) ? topic : '', name, email, message };
+	for (const key of CONTACT_FIELDS) {
+		const error = contactFieldError(key, values[key]);
+		if (error) return fail(error, 400, key);
+	}
 
 	// Last, because a token works only once: a typo above shouldn't spend it.
 	const human = await verifyTurnstile(field('cf-turnstile-response'), env.TURNSTILE_SECRET, request.headers.get('CF-Connecting-IP'));
