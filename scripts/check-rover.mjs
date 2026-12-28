@@ -31,4 +31,9 @@ for (let n = 0; n < LEVELS; n++) {
 	if (n < ALONE) assert(winners(n, alone).length, `Ditch ${n + 1} can't be won alone`);
 	assert(winners(n, helped).length, `Ditch ${n + 1} can't be won with the helper bots`);
 }
+// Out over a rim, then rolled back to the bottom: stuck again, so help returns.
+const ditch = ditchFor(8);
+const fallen = { ...newRover(ditch), out: true };
+drive(ditch, fallen, { x: 0, y: 0 }, 1 / 60);
+assert(!fallen.out, "A rover back in the ditch must count as stuck");
 console.log(`Checked ${LEVELS} ditches: each has a way out.`);

@@ -39,6 +39,7 @@ import { ditches } from '../data/ditches';
 	let asked = Math.min(99, Math.max(0, Math.trunc(Number(params.get('ditch'))) || 0));
 	let game: Game | undefined;
 	let loading = false;
+	const buttons = document.querySelectorAll<HTMLElement>('[data-play-rover]');
 
 	async function play() {
 		if (!dialog.open) dialog.showModal();
@@ -47,8 +48,11 @@ import { ditches } from '../data/ditches';
 		try {
 			game ??= (await import('../lib/rover-rescue/game.js')).createGame(dialog, names);
 			// They may have closed it while it loaded.
-			if (dialog.open) game.play(asked);
-			asked = 0; // a challenge link sets only the first start
+			if (dialog.open) {
+				game.play(asked);
+				asked = 0; // a challenge link sets only the first start
+				buttons.forEach((button) => (button.textContent = 'Play'));
+			}
 		} catch (error) {
 			console.error(error);
 			part('say').textContent = 'The rover couldn’t start here. Reload the page, or try another browser.';
@@ -80,7 +84,7 @@ import { ditches } from '../data/ditches';
 		setTimeout(() => (button.textContent = label), 2500);
 	});
 
-	document.querySelectorAll<HTMLElement>('[data-play-rover]').forEach((button) => {
+	buttons.forEach((button) => {
 		button.hidden = false;
 		if (asked) button.textContent = `Play ditch ${asked}`;
 		button.addEventListener('click', play);
@@ -248,6 +252,11 @@ import { ditches } from '../data/ditches';
 	@keyframes nudge {
 		50% {
 			transform: translateY(-38px);
+		}
+	}
+	@media (prefers-reduced-motion: reduce) {
+		.stick.hint .knob {
+			animation: none;
 		}
 	}
 	.boost {

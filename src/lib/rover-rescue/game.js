@@ -94,7 +94,9 @@ let open = false, n = 0, paint = (parseInt(store.get("rover-paint")) || 0) % COL
 const input = { x: 0, y: 0, boost: false, push: 0 }, keys = {};
 const coat = () => { rover.c.color.set(COLORS[paint]); $("paint").firstElementChild.style.background = COLORS[paint]; }; coat();
 function begin() {
-  d = ditchFor(n); s = newRover(d); stuck = 0; won = slid = helping = false; input.push = 0; store.set("rover-ditch", n);
+  d = ditchFor(n); s = newRover(d); stuck = 0; won = slid = helping = false; input.push = 0; stage.focus({ preventScroll: true });
+  // Keep the furthest ditch reached, so a friend's challenge never loses their place.
+  if (n > (parseInt(store.get("rover-ditch") ?? "") || 0)) store.set("rover-ditch", n);
   shapeGround(d); const g = goalOf(d); goal.position.set(g.x, height(d, g.x, g.z), g.z); home.position.set(6.5, height(d, 6.5, g.z - 3) - 0.1, g.z - 3);
   bots.forEach((b, i) => { b.x = i ? 4 : -4; b.z = -(d.floor + d.wall + 1.6); });
   for (let i = 0; i < 60; i++) { const h = k => { const q = Math.sin((i + n * 60) * 12.9 + k * 78.2) * 43758.5; return q - Math.floor(q); }, a = h(1) * 6.283, r = 38 + h(2) * 50, k = 0.5 + h(3) ** 2 * 3; dummy.position.set(Math.cos(a) * r, height(d, Math.cos(a) * r, Math.sin(a) * r), Math.sin(a) * r); dummy.rotation.set(h(4) * 6, h(5) * 6, 0); dummy.scale.set(k, k * 0.75, k); dummy.updateMatrix(); rocks.setMatrixAt(i, dummy.matrix); }
@@ -122,7 +124,7 @@ function win() {
 }
 function tick(dt) {
   clock += dt;
-  if (!held) { input.x = (keys.ArrowRight || keys.d ? 1 : 0) - (keys.ArrowLeft || keys.a ? 1 : 0); input.y = (keys.ArrowDown || keys.s ? 1 : 0) - (keys.ArrowUp || keys.w ? 1 : 0); }
+  if (held === null) { input.x = (keys.ArrowRight || keys.d ? 1 : 0) - (keys.ArrowLeft || keys.a ? 1 : 0); input.y = (keys.ArrowDown || keys.s ? 1 : 0) - (keys.ArrowUp || keys.w ? 1 : 0); }
   if (won) { input.x = input.y = 0; }
   if ((input.x || input.y || input.boost) && !tried) { tried = true; $("stick").classList.remove("hint"); say(""); }
   const before = s.out; drive(d, s, input, dt);
@@ -179,8 +181,8 @@ root.addEventListener("keydown", e => { const onButton = e.target.closest?.("but
 root.addEventListener("keyup", e => { keys[key(e)] = false; if (e.key === " ") boost(false); });
 const calm = () => { for (const k in keys) keys[k] = false; boost(false); if (held !== null) drop({ pointerId: held }); }; addEventListener("blur", calm); document.addEventListener("visibilitychange", () => { if (document.hidden) { calm(); ac?.suspend(); } else if (open) ac?.resume().catch(() => {}); });
 $("next").addEventListener("click", () => { n++; begin(); }); $("again").addEventListener("click", begin);
-$("paint").addEventListener("click", () => { paint = (paint + 1) % COLORS.length; store.set("rover-paint", paint); coat(); tune([660]); });
-$("mute").addEventListener("click", () => { muted = !muted; store.set("rover-mute", muted ? "1" : "0"); showMute(); });
+$("paint").addEventListener("click", () => { paint = (paint + 1) % COLORS.length; store.set("rover-paint", paint); coat(); tune([660]); stage.focus({ preventScroll: true }); });
+$("mute").addEventListener("click", () => { muted = !muted; store.set("rover-mute", muted ? "1" : "0"); showMute(); stage.focus({ preventScroll: true }); });
 
 function resize() { const w = innerWidth, h = innerHeight; if (!w || !h) return; renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 2)); renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); }
 addEventListener("resize", resize);

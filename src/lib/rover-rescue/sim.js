@@ -47,5 +47,7 @@ export function drive(d, s, input, dt) {
   if (!s.air) { const [gx, gz] = slope(d, s.x, s.z); s.y = floor; s.vy = gx * s.vx + gz * s.vz; }
   s.gas = gas; s.spin += (gas * (s.boosting ? 16 : 9) * 0.45 + (s.vx * fx + s.vz * fz) * 1.3) * dt;
   if (!s.out && Math.hypot(Math.max(Math.abs(s.x) - d.long, 0), s.z) > d.floor + d.wall + 0.6) s.out = true;
+  // Rolled back in: stuck again, so the helper bots come back too.
+  else if (s.out && !s.air && s.y < -d.depth * 0.6) s.out = false;
   const g = goalOf(d); s.home = s.out && Math.hypot(s.x - g.x, s.z - g.z) < 2.8;
 }
