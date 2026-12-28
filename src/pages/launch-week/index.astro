@@ -1,0 +1,157 @@
+---
+/*
+  Launch Week: the fixed-price version of the Release service on the home page.
+  The price and the list of what's included live here and nowhere else.
+*/
+import { organizationId, safeJson } from '../../lib/seo';
+import Base from '../../layouts/Base.astro';
+
+const contact = '/contact/?topic=consultation&offer=launch-week';
+const title = 'Launch Week: get your nearly finished web app live · MartianRover';
+const description = 'A fixed-price launch for a nearly finished web app. I clear up to three blockers and put it live on your own domain and accounts for $950.';
+const included = [
+	{ name: 'A written “done” list', text: 'We agree what launched means before you pay.' },
+	{ name: 'Up to three blockers fixed', text: 'The problems standing between your app and its first visitors.' },
+	{ name: 'Your app live on your domain', text: 'It runs on hosting accounts you own, and I set them up with you.' },
+	{ name: 'Visitor counts', text: 'Basic analytics, so you can see whether people arrive.' },
+	{ name: 'Search and share text', text: 'A page title, a description and the picture people see when they share your link.' },
+	{ name: 'A launch post to edit', text: 'One draft announcement for you to put in your own words.' },
+];
+const steps = [
+	{ name: 'Fit check', text: 'A free 20-minute call. If your app can’t launch within the limit, I’ll tell you what I’d do instead.' },
+	{ name: 'Agree the list', text: 'You get the “done” list, the launch date and a short agreement. Payment comes after that.' },
+	{ name: 'Launch', text: 'I do up to 6 hours of work and we put it live together.' },
+	{ name: 'Hand over', text: 'You get a checklist for running it, and 7 days of fixes to the work I did.' },
+];
+const jsonLd = {
+	'@context': 'https://schema.org',
+	'@type': 'Service',
+	name: 'Launch Week',
+	description,
+	url: new URL('/launch-week/', Astro.site).href,
+	provider: { '@id': organizationId },
+	offers: { '@type': 'Offer', price: '950', priceCurrency: 'USD' },
+};
+---
+
+<Base title={title} description={description}>
+	<script slot="head" type="application/ld+json" set:html={safeJson(jsonLd)} />
+	<div class="wrap">
+		<p class="eyebrow">Arcadia launch services</p>
+		<h1>Launch <span class="tone">Week</span></h1>
+		<p class="lede">Your web app is nearly finished. I’ll clear what’s in the way and put it live on your own domain, for a fixed price.</p>
+		<p class="price"><strong>$950</strong> <span>fixed, for up to 6 hours of my work</span></p>
+		<div class="btn-row">
+			<a class="btn" href={contact}>Ask for a free fit check</a>
+		</div>
+
+		<section aria-labelledby="included">
+			<h2 id="included">What you get</h2>
+			<div class="ideas ideas-2">
+				{included.map((item) => (
+					<div class="idea">
+						<h3>{item.name}</h3>
+						<p>{item.text}</p>
+					</div>
+				))}
+			</div>
+		</section>
+
+		<section aria-labelledby="steps">
+			<h2 id="steps">How it works</h2>
+			<ol class="steps">
+				{steps.map((step) => (
+					<li>
+						<h3>{step.name}</h3>
+						<p>{step.text}</p>
+					</li>
+				))}
+			</ol>
+		</section>
+
+		<section aria-labelledby="fit">
+			<h2 id="fit">Is it right for you?</h2>
+			<p>It suits a web app or website that mostly works, built with a coding agent or by hand, with a person who can make decisions during the launch.</p>
+			<p>I don’t take on apps for children, health data or apps that already hold sensitive data. App Store releases and rewrites don’t fit in Launch Week either. <a href="/contact/?topic=consultation">Write to me</a> about those two and we’ll talk.</p>
+		</section>
+
+		<section aria-labelledby="questions">
+			<h2 id="questions">Good to know</h2>
+			<h3>Who owns everything?</h3>
+			<p>You do: the code, the domain and the hosting account. You pay the hosting company directly, and you can remove my access whenever you like.</p>
+			<h3>What if it needs more time?</h3>
+			<p>I’ll stop and give you a price in writing. Nothing extra starts until you say yes.</p>
+			<h3>Can I get my money back?</h3>
+			<p>Yes, in full, before work starts or if I can’t meet the “done” list we agreed.</p>
+			<h3>Will you look after it afterward?</h3>
+			<p>If you’d like. Care is $149 a month for one hour of changes and a monthly check. It’s optional and doesn’t include an uptime promise.</p>
+			<h3>Will it bring me customers?</h3>
+			<p>I can’t promise traffic or sales. I’ll help you announce it, and the visitor counts will show you whether people come.</p>
+			<div class="btn-row">
+				<a class="btn" href={contact}>Ask for a free fit check</a>
+				<a class="btn btn-secondary" href="/#proof">See what I’ve shipped</a>
+			</div>
+		</section>
+	</div>
+</Base>
+
+<style>
+	.idea {
+		align-content: start;
+	}
+	.price {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: baseline;
+		gap: 0.25rem 0.75rem;
+		margin-top: 1.5rem;
+		color: var(--color-ink-secondary);
+	}
+	.price strong {
+		font: 700 clamp(2.5rem, 9vw, 3.5rem) / 1 var(--font-display);
+		color: var(--color-ink-primary);
+	}
+	.steps {
+		display: grid;
+		gap: 0;
+		margin: 1.5rem 0 0;
+		padding: 0;
+		list-style: none;
+		counter-reset: step;
+	}
+	.steps li {
+		position: relative;
+		counter-increment: step;
+		padding: 0 0 1.75rem 3.75rem;
+	}
+	.steps li::before {
+		content: counter(step);
+		position: absolute;
+		left: 0;
+		top: 0;
+		display: grid;
+		place-items: center;
+		width: 2.5rem;
+		height: 2.5rem;
+		border: 2px solid var(--color-brand-accent);
+		border-radius: var(--radius-round);
+		font: 600 1rem/1 var(--font-display);
+	}
+	/* The line that joins one stop to the next. */
+	.steps li:not(:last-child)::after {
+		content: '';
+		position: absolute;
+		left: 1.25rem;
+		top: 2.5rem;
+		bottom: 0;
+		border-left: 2px solid var(--color-line-subtle);
+	}
+	.steps h3 {
+		margin-top: 0;
+		padding-top: 0.45rem;
+	}
+	.steps p {
+		margin-bottom: 0;
+		color: var(--color-ink-secondary);
+	}
+</style>

@@ -113,6 +113,9 @@ const messageHint = (t: (typeof contactTopics)[number]) => {
 	const ditch = ditches.find((d) => d.slug === new URLSearchParams(location.search).get('ditch'));
 	const message = form?.querySelector<HTMLTextAreaElement>('#message');
 	if (ditch && message && !message.value) message.value = `My project is in this ditch: ${ditch.name}.\n\nWhat I’m building: \nWhat’s happening: `;
+	// The Launch Week page links here with ?offer=launch-week, which starts it too.
+	const offer = new URLSearchParams(location.search).get('offer');
+	if (offer === 'launch-week' && message && !message.value) message.value = 'I’d like a fit check for Launch Week.\n\nWhat I’m building: \nWhat works today: \nWhat’s in the way: ';
 
 	// Cloudflare Turnstile. It adds a hidden cf-turnstile-response field to the
 	// form, which the Worker verifies. A token works once and is renewed on expiry.
