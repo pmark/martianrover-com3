@@ -176,10 +176,11 @@ root.addEventListener("selectstart", e => e.preventDefault());
 root.addEventListener("touchmove", e => e.preventDefault(), { passive: false }); root.addEventListener("gesturestart", e => e.preventDefault());
 const key = e => e.key.length === 1 ? e.key.toLowerCase() : e.key;
 root.addEventListener("keydown", e => { const onButton = e.target.closest?.("button") && e.target !== $("boost"); keys[key(e)] = true; if (e.key.startsWith("Arrow") || (onButton && e.repeat)) e.preventDefault(); /* a boost key still held at the win must not press Next */ if (e.key === " " && !onButton) { e.preventDefault(); boost(true); } wake(); });
-root.addEventListener("keyup", e => { keys[key(e)] = false; if (e.key === " ") boost(false); });
+// On the page, not the dialog: a win hides the focused button, and a release in that gap still counts.
+document.addEventListener("keyup", e => { keys[key(e)] = false; if (e.key === " ") boost(false); });
 const calm = () => { for (const k in keys) keys[k] = false; boost(false); if (held !== null) drop({ pointerId: held }); }; addEventListener("blur", calm); document.addEventListener("visibilitychange", () => { if (document.hidden) { calm(); ac?.suspend(); } else if (open) ac?.resume().catch(() => {}); });
-// Only winning moves their saved place, and only forward, so a friend's challenge link can't change it.
-$("next").addEventListener("click", () => { n++; if (n > (parseInt(store.get("rover-ditch") ?? "") || 0)) store.set("rover-ditch", n); begin(); }); $("again").addEventListener("click", begin);
+// Their place moves on only when they win the ditch they were up to, so a friend's challenge never skips any.
+$("next").addEventListener("click", () => { if (n === (parseInt(store.get("rover-ditch") ?? "") || 0)) store.set("rover-ditch", n + 1); n++; begin(); }); $("again").addEventListener("click", begin);
 $("paint").addEventListener("click", () => { paint = (paint + 1) % COLORS.length; store.set("rover-paint", paint); coat(); tune([660]); stage.focus({ preventScroll: true }); });
 $("mute").addEventListener("click", () => { muted = !muted; store.set("rover-mute", muted ? "1" : "0"); showMute(); stage.focus({ preventScroll: true }); });
 
