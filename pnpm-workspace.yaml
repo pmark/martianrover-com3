@@ -2,3 +2,9 @@ minimumReleaseAgeExclude:
   - '@astrojs/sitemap@3.7.8'
   - '@astrojs/vite-plugin-astro@0.1.6'
   - astro@7.5.1
+# Neither package needs its install script here: the build and deploy use the
+# binaries that come as their own packages. pnpm fails the install until each is
+# approved or declined.
+allowBuilds:
+  esbuild: false
+  workerd: false
