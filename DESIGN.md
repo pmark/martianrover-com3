@@ -92,6 +92,7 @@ Scene (the sky and stars, fixed canvases behind everything), View (the panels), 
 | App feature | Home, app pages | Real icon, real name, one-line tagline, real screenshot in a device frame, the store link. No placeholder art, ever |
 | Idea list | Web projects, services | Two columns of hairline-topped items, no boxes |
 | Release route | Home, Releases, app pages | Newest first; each stop is its status glyph; the latest stop is ringed in the accent |
+| Card deck | AI concerns | One card on top, two peeking out behind, on the opaque `canvas` surface so stacked cards never show through. The front holds one worry and the back holds the facts and what would help. Each suit has its own shape. Without JavaScript every card lies open |
 | Buttons | Anywhere | One primary (rust pill with an arrow) per panel; the rest secondary (outlined) |
 
 ## 5. Content rules

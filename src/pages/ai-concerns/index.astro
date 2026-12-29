@@ -1,0 +1,37 @@
+---
+/*
+  A public statement about AI: the serious worries as a deck of cards, each
+  with facts that help and something to do. The cards live in
+  src/data/ai-concerns.ts.
+*/
+import ConcernDeck from '../../components/ConcernDeck.astro';
+import { CHECKED, concerns } from '../../data/ai-concerns';
+import Base from '../../layouts/Base.astro';
+
+const title = 'Worried about AI? You have good reasons · MartianRover';
+const description = `${concerns.length} serious concerns about AI, from energy and water to jobs, art and war. Each card states the worry plainly, then adds facts and what would help.`;
+const checked = new Intl.DateTimeFormat('en-US', { dateStyle: 'long', timeZone: 'UTC' }).format(CHECKED);
+---
+
+<Base title={title} description={description}>
+	<div class="wrap">
+		<p class="eyebrow">A deck of {concerns.length} cards</p>
+		<h1>Worried about AI? You have <span class="tone">good reasons</span>.</h1>
+		<p class="lede">I build software with AI every day, and I think these worries deserve a straight answer. Each card starts with one of them. Turn it over for facts that may help, and for what we can do about it.</p>
+
+		<ConcernDeck />
+
+		<section aria-labelledby="stand">
+			<h2 id="stand">Where I stand</h2>
+			<p>AI is already here, and I don’t think it’s good or bad on its own. What it does to ordinary people depends on who controls it, who pays for the damage and who gets the gains. People can still decide all three, and that takes critics as much as builders.</p>
+			<p>In my own work, I use a plain script where one will do and try AI on my own computer before a paid model. Important decisions wait for a person. If you’d rather not use AI at all, that’s a fair choice too.</p>
+			<h3>How this was made</h3>
+			<p>I made this page with Claude, an AI from Anthropic. Anthropic comes up on some of the cards, and not always kindly. Don’t take the AI’s word for any of it, or mine. Each number links to its source, last checked on {checked}.</p>
+			<h3>Is something missing or wrong?</h3>
+			<p>Tell me. I’d like this deck to get better, and I’ll fix what’s wrong.</p>
+			<div class="btn-row">
+				<a class="btn" href="/contact/">Write to me</a>
+			</div>
+		</section>
+	</div>
+</Base>
