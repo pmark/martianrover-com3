@@ -51,7 +51,7 @@ export const concerns: Concern[] = [
 				source: { name: 'IEA', url: 'https://www.iea.org/reports/key-questions-on-energy-and-ai/executive-summary' },
 			},
 			{
-				text: 'Google measured a typical text prompt at 0.24 watt-hours, about nine seconds of television. The energy per task keeps falling, but total use still rises because people ask for so much more.',
+				text: 'Google measured a typical text prompt at 0.24 watt-hours, about nine seconds of television. That’s the company’s own figure, and heavier jobs such as long-running AI agents use far more.',
 				source: { name: 'Google', url: 'https://arxiv.org/abs/2508.15734' },
 			},
 		],
@@ -71,7 +71,7 @@ export const concerns: Concern[] = [
 		know: [
 			{
 				text: 'US data centers used about 17 billion gallons directly in 2023. The power plants behind them used about 211 billion more. Together that’s under 1% of national water use.',
-				source: { name: 'ITIF, citing Berkeley Lab', url: 'https://itif.org/publications/2026/07/01/the-data-center-water-problem-is-soluble/' },
+				source: { name: 'ITIF, a think tank partly funded by tech companies, citing Berkeley Lab', url: 'https://itif.org/publications/2026/07/01/the-data-center-water-problem-is-soluble/' },
 			},
 			{
 				text: 'The strain is local and seasonal, so a national average can hide a real shortage in one town. Closed-loop cooling and recycled wastewater can cut the fresh water a site needs.',
@@ -97,7 +97,7 @@ export const concerns: Concern[] = [
 		],
 		know: [
 			{
-				text: 'Existing law still counts. In 2026 a federal judge ruled that the Southaven turbines need air permits, in a case brought by the NAACP.',
+				text: 'Existing law still counts. In 2026, in a case brought by the NAACP, a federal judge found that the Southaven turbines need air permits. The case isn’t over.',
 				source: { name: 'Mississippi Today', url: 'https://mississippitoday.org/2026/11/02/federal-judge-southaven-data-center-gas-turbines-must-have-air-permits/' },
 			},
 			{
@@ -151,7 +151,7 @@ export const concerns: Concern[] = [
 				source: { name: 'Yale Budget Lab', url: 'https://budgetlab.yale.edu/research/tracking-impact-ai-labor-market' },
 			},
 			{
-				text: 'Where AI helps people do a job, employment is flat or rising. The losses are in work where it takes over the task.',
+				text: 'Where AI helps people do a job, employment is flat or rising. That’s truest for experienced workers. The losses are in work where it takes over the task.',
 				source: { name: 'Stanford', url: 'https://digitaleconomy.stanford.edu/news/canariesaug26/' },
 			},
 			{
@@ -178,7 +178,7 @@ export const concerns: Concern[] = [
 		],
 		know: [
 			{
-				text: 'How people used it made the difference. Developers who asked the AI to explain things scored 65% or more. Those who handed over the work scored under 40%. It’s a small study, run by a company that sells AI.',
+				text: 'How people used it seemed to matter. Developers who asked the AI to explain things averaged 65% or more. Those who handed over the work averaged under 40%. The groups were tiny, and the company running the study sells AI.',
 				source: { name: 'Anthropic', url: 'https://www.anthropic.com/research/AI-assistance-coding-skills' },
 			},
 			{
@@ -189,13 +189,36 @@ export const concerns: Concern[] = [
 		help: 'Try it yourself first, then ask. When you do ask, ask why. If you lead a team, leave people time to learn the slow way.',
 	},
 	{
+		slug: 'machine-boss',
+		suit: 'work',
+		name: 'My boss will be a machine',
+		icon: 'clipboard',
+		worry: [
+			{
+				text: 'Software already hands out tasks, tracks workers and rates them. An OECD survey of more than 6,000 firms in the US, Europe and Japan found it widely used in most of those countries. Managers themselves said it’s often unclear who answers for its decisions, and hard to follow how it reached them.',
+				source: { name: 'OECD', url: 'https://www.oecd.org/en/publications/how-widespread-is-algorithmic-management-in-workplaces_cda7a114-en/full-report.html' },
+			},
+		],
+		know: [
+			{
+				text: 'Rules can keep a person in charge. Under new EU law, only a human may suspend or end a gig worker’s account, and the worker can ask for an explanation and a review.',
+				source: { name: 'European Commission', url: 'https://commission.europa.eu/news-and-media/news/gig-economy-rights-platform-workers-reinforced-2026-12-02_en' },
+			},
+			{
+				text: 'The same law bars apps from using data about workers’ emotions, their private conversations or their interest in joining a union.',
+				source: { name: 'European Commission', url: 'https://commission.europa.eu/news-and-media/news/gig-economy-rights-platform-workers-reinforced-2026-12-02_en' },
+			},
+		],
+		help: 'Ask your employer what’s measured, who sees it and who decides. If you manage people, tell them bad news yourself, and never let software fire anyone.',
+	},
+	{
 		slug: 'concentration',
 		suit: 'work',
 		name: 'A few companies will own it all',
 		icon: 'landmark',
 		worry: [
 			{
-				text: 'Five large technology companies spent more than $400 billion on equipment and buildings in 2025, much of it for AI. Hardly anyone else can afford to compete.',
+				text: 'Five large technology companies spent more than $400 billion on equipment and buildings in 2025, much of it for AI. Few others have that kind of money.',
 				source: { name: 'IEA', url: 'https://www.iea.org/news/data-centre-electricity-use-surged-in-2025-even-with-tightening-bottlenecks-driving-a-scramble-for-solutions' },
 			},
 			{
@@ -205,7 +228,7 @@ export const concerns: Concern[] = [
 		],
 		know: [
 			{
-				text: 'There are free models anyone can download and run. Ones small enough for a good laptop have matched the best systems about 11 months later, on average.',
+				text: 'There are free models anyone can download and run. Ones small enough for a high-end laptop have matched the best systems’ combined test scores about 11 months later, on average.',
 				source: { name: 'Epoch AI', url: 'https://epoch.ai/data-insights/laptop-open-models-eci-gap' },
 			},
 			{
@@ -236,7 +259,7 @@ export const concerns: Concern[] = [
 				source: { name: 'Marketplace', url: 'https://www.marketplace.org/episode/2026/01/28/infrastructure-lessons-from-the-dotcom-bubble' },
 			},
 			{
-				text: 'That was little comfort to the people who lost their jobs and savings first. AI chips also go out of date much faster than cable, so less may be left over this time.',
+				text: 'That was little comfort to the people who lost their jobs and savings first. Computer chips also age faster than cable, so there may be less left over this time.',
 			},
 		],
 		help: 'Don’t invest money you can’t afford to lose. If you build on AI, plan for prices to rise and for a supplier to disappear. Ask lawmakers to bring the lending into the open.',
@@ -254,7 +277,7 @@ export const concerns: Concern[] = [
 		],
 		know: [
 			{
-				text: 'OpenAI’s contracts paid the contractor $12.50 an hour. The contractor said workers could earn up to $3.74 after tax. The terms of these contracts decide who gets the money.',
+				text: 'OpenAI’s contracts paid the contractor $12.50 an hour. The contractor said workers earned $1.46 to $3.74 after tax. The terms of these contracts decide who gets the money.',
 				source: { name: 'TIME', url: 'https://time.com/6247678/openai-chatgpt-kenya-workers/' },
 			},
 			{
@@ -308,7 +331,7 @@ export const concerns: Concern[] = [
 		],
 		know: [
 			{
-				text: 'Much of the junk goes unseen. In 2025, 86% of the articles ranking in Google were written by people.',
+				text: 'Much of the junk goes unseen. In 2025, 86% of the articles ranking in Google looked human-written, by the same kind of detection.',
 				source: { name: 'Axios', url: 'https://www.axios.com/2025/10/14/ai-generated-writing-humans' },
 			},
 			{
@@ -331,7 +354,7 @@ export const concerns: Concern[] = [
 		],
 		know: [
 			{
-				text: 'A company still answers for what its AI says. A Canadian tribunal held Air Canada liable when its chatbot misled a customer about fares.',
+				text: 'Companies can be held to what their AI says. A Canadian tribunal held Air Canada liable when its chatbot misled a customer about fares.',
 				source: { name: 'McCarthy Tétrault', url: 'https://www.mccarthy.ca/en/insights/blogs/techlex/moffatt-v-air-canada-misrepresentation-ai-chatbot' },
 			},
 			{
@@ -358,7 +381,7 @@ export const concerns: Concern[] = [
 				source: { name: 'KTVU', url: 'https://www.ktvu.com/news/fbi-report-adds-ai-enabled-scams-first-time-893-million-reported-stolen' },
 			},
 			{
-				text: 'Since August 2026, European law has required chatbots to say they’re AI and deepfakes to be labeled. Scammers won’t comply, but honest companies have to.',
+				text: 'Since August 2026, European law has required chatbots to say they’re AI, unless it’s obvious, and deepfakes to be labeled. Scammers won’t comply, but honest companies have to.',
 				source: { name: 'Goodwin', url: 'https://www.goodwinlaw.com/en/insights/publications/2026/08/alerts-technology-dpc-eu-ai-act-transparency-obligations-now-in-force' },
 			},
 		],
@@ -381,7 +404,7 @@ export const concerns: Concern[] = [
 		],
 		know: [
 			{
-				text: '“A human makes the final call” isn’t enough. When an AI hiring tool was severely biased, people followed it about 90% of the time. With a neutral tool, or none, they chose fairly.',
+				text: '“A human makes the final call” isn’t enough. In an experiment with simulated AI hiring advice, people followed severely biased advice about 90% of the time. With neutral advice, or none, they chose evenly.',
 				source: { name: 'University of Washington', url: 'https://www.washington.edu/news/2025/11/10/people-mirror-ai-systems-hiring-biases-study-finds/' },
 			},
 			{
@@ -401,7 +424,10 @@ export const concerns: Concern[] = [
 				text: 'People tell chatbots things they’d only tell a doctor. Stanford researchers found that all six big US developers they studied train on those chats by default, and some keep them indefinitely.',
 				source: { name: 'Stanford HAI', url: 'https://hai.stanford.edu/news/be-careful-what-you-tell-your-ai-chatbot' },
 			},
-			{ text: 'AI also makes it cheap to watch everybody, all the time, at work and in the street.' },
+			{
+				text: 'Police can search license plate cameras nationwide through one company’s system, and that company is adding AI search of video. Many of the searches were made for immigration agents.',
+				source: { name: 'ACLU', url: 'https://www.aclu.org/news/privacy-technology/tracking-alpr-cameras/flock-roundup' },
+			},
 		],
 		know: [
 			{
@@ -453,9 +479,13 @@ export const concerns: Concern[] = [
 	{
 		slug: 'abuse',
 		suit: 'people',
-		name: 'It’s used to abuse children and women',
+		name: 'It’s used to abuse women and children',
 		icon: 'shield',
 		worry: [
+			{
+				text: 'A 2023 report found that 98% of deepfake videos online were pornographic, and that 99% of those showed women.',
+				source: { name: 'UN Women', url: 'https://www.unwomen.org/en/articles/explainer/when-justice-fails-why-women-cant-get-protection-from-ai-deepfake-abuse' },
+			},
 			{
 				text: 'In 11 countries, at least 1.2 million children said their pictures had been turned into sexual deepfakes in the past year. In some of those countries, that’s 1 child in 25. The picture is fake, but the abuse is real.',
 				source: { name: 'UNICEF', url: 'https://www.unicef.org/press-releases/deepfake-abuse-is-abuse' },
@@ -497,6 +527,37 @@ export const concerns: Concern[] = [
 		help: 'Ask for an off switch, a clear label and a way to reach a person. If you make software, build in all three.',
 	},
 	{
+		slug: 'democracy',
+		suit: 'power',
+		name: 'It could break our elections',
+		icon: 'vote',
+		worry: [
+			{
+				text: 'In a study of about 2,300 Americans, a chatbot arguing for Harris moved likely Trump voters by about four points on a 100-point scale. That’s about four times the effect of traditional ads. In a related UK study, the more persuasive the AI was, the less accurate it became.',
+				source: { name: 'Cornell University', url: 'https://www.news.cornell.edu/stories/2025/12/ai-chatbots-can-effectively-sway-voters-either-direction' },
+			},
+			{
+				text: 'By September, US campaigns had run at least 164 ads made or altered with AI in the 2026 election cycle.',
+				source: { name: 'NPR', url: 'https://www.npr.org/2026/09/16/nx-s1-5953990/ai-political-ads-2026-midterms' },
+			},
+		],
+		know: [
+			{
+				text: 'It worked for both candidates. What persuaded people best was piling up facts, true or not, so checking them matters.',
+				source: { name: 'Cornell University', url: 'https://www.news.cornell.edu/stories/2025/12/ai-chatbots-can-effectively-sway-voters-either-direction' },
+			},
+			{
+				text: 'As of September 2026, a New York University researcher said deceptive deepfakes hadn’t become a widespread problem in US campaigns. That could change.',
+				source: { name: 'NPR', url: 'https://www.npr.org/2026/09/16/nx-s1-5953990/ai-political-ads-2026-midterms' },
+			},
+			{
+				text: 'By August 2026, 29 states had laws in force on AI fakes in elections. Most ask for a label. Courts blocked two others.',
+				source: { name: 'Axios', url: 'https://www.axios.com/2026/08/07/election-ai-deepfake-rules-states' },
+			},
+		],
+		help: 'Get voting information from your election office and check a shocking clip before you share it. Ask candidates to label AI in their ads, and pay for local news if you can.',
+	},
+	{
 		slug: 'security',
 		suit: 'power',
 		name: 'It makes software less safe',
@@ -508,12 +569,12 @@ export const concerns: Concern[] = [
 			},
 			{
 				text: 'Criminals and state-backed groups already use AI to help plan attacks.',
-				source: { name: 'International AI Safety Report', url: 'https://www.insideprivacy.com/artificial-intelligence/international-ai-safety-report-2026-examines-ai-capabilities-risks-and-safeguards/' },
+				source: { name: 'Covington, on the International AI Safety Report', url: 'https://www.insideprivacy.com/artificial-intelligence/international-ai-safety-report-2026-examines-ai-capabilities-risks-and-safeguards/' },
 			},
 		],
 		know: [
 			{
-				text: 'Defenders have it too. Mozilla fixed 423 security bugs in Firefox in April 2026, many of them found with AI. More than 100 people wrote code for that effort.',
+				text: 'Defenders have it too. Mozilla fixed 423 security bugs in Firefox in April 2026. It credits 271 in one release to a model from Anthropic, the company whose AI helped make this page. More than 100 people worked on the code.',
 				source: { name: 'Mozilla', url: 'https://hacks.mozilla.org/2026/05/behind-the-scenes-hardening-firefox/' },
 			},
 			{
@@ -580,17 +641,18 @@ export const concerns: Concern[] = [
 		icon: 'globe',
 		worry: [
 			{
-				text: 'AI could affect 40% of jobs worldwide, yet 118 countries, mostly in the Global South, are missing from the main talks on how to govern it. They’ll live with decisions made by a few rich countries and companies.',
+				text: 'AI could affect 40% of jobs worldwide. In 2025 the UN’s trade body warned that 118 countries, mostly in the Global South, were absent from the main talks on how to govern it. They’ll live with decisions made by others.',
 				source: { name: 'UN Trade and Development', url: 'https://unctad.org/news/ais-48-trillion-future-un-trade-and-development-alerts-divides-urges-action' },
 			},
 		],
 		know: [
 			{
-				text: 'Sharing is possible. Google DeepMind’s AlphaFold database of protein structures is free. More than 3 million researchers in over 190 countries have used it, over a million of them in low- and middle-income countries.',
-				source: { name: 'Google DeepMind', url: 'https://deepmind.google/blog/alphafold-five-years-of-impact/' },
+				text: 'In July 2026 the UN held its first yearly talks on AI open to every member country. They can’t make binding rules.',
+				source: { name: 'United Nations', url: 'https://www.un.org/global-dialogue-ai-governance/en/faq' },
 			},
 			{
-				text: 'That was a choice by one company. Nothing requires the next breakthrough to be shared.',
+				text: 'Sharing is possible. Google DeepMind’s AlphaFold database of protein structures is free. More than 3 million researchers in over 190 countries have used it, over a million of them in low- and middle-income countries. That was one company’s choice, though.',
+				source: { name: 'Google DeepMind', url: 'https://deepmind.google/blog/alphafold-five-years-of-impact/' },
 			},
 		],
 		help: 'Judge AI by what it does for people with the least. Support open science, tools in more languages, and a seat at the table for every country.',
