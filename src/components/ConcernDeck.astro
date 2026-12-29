@@ -1,0 +1,466 @@
+---
+/*
+  The deck on /ai-concerns/. Without JavaScript every card lies open, worry
+  above and facts below. With it, the cards stack: one on top, turned over with
+  a button, dealt with the buttons, the arrow keys or a swipe. Each card has an
+  address (/ai-concerns/#water) so it can be shared.
+*/
+import { concernIcons } from '../data/ai-concern-icons';
+import { concerns, suits } from '../data/ai-concerns';
+
+const suitOf = (slug: string) => suits.find((suit) => suit.slug === slug)!;
+const external = { rel: 'noopener', class: 'source' };
+const groups = suits.map((suit) => ({
+	...suit,
+	cards: concerns.filter((card) => card.suit === suit.slug),
+}));
+---
+
+<div class="deck" data-deck>
+	<ol class="cards-list" data-cards>
+		{
+			concerns.map((card, i) => {
+				const suit = suitOf(card.suit);
+				return (
+					<li class="slot" id={card.slug} data-card data-name={card.name}>
+						<article class="playing-card" aria-labelledby={`${card.slug}-name`} tabindex="-1">
+							<div class="face front" data-front>
+								<p class="corner">
+									<svg viewBox="0 0 16 16" aria-hidden="true"><path d={suit.shape} /></svg>
+									<span>{suit.name}</span>
+									<span class="number">{i + 1}<span class="sr-only"> of</span><span aria-hidden="true">/</span>{concerns.length}</span>
+								</p>
+								<svg class="picture" viewBox="0 0 24 24" aria-hidden="true" set:html={concernIcons[card.icon]} />
+								<h2 id={`${card.slug}-name`}>{card.name}</h2>
+								{card.worry.map((fact) => (
+									<p>
+										{fact.text}{' '}
+										{fact.source && <a href={fact.source.url} {...external}>{fact.source.name}</a>}
+									</p>
+								))}
+								<button type="button" class="btn turn" data-turn hidden>Turn it over</button>
+							</div>
+							<div class="face back" data-back>
+								<p class="corner back-corner" aria-hidden="true">
+									<svg viewBox="0 0 16 16"><path d={suit.shape} /></svg>
+									<span>{card.name}</span>
+								</p>
+								<h3 tabindex="-1">Also worth knowing</h3>
+								<ul>
+									{card.know.map((fact) => (
+										<li>
+											{fact.text}{' '}
+											{fact.source && <a href={fact.source.url} {...external}>{fact.source.name}</a>}
+										</li>
+									))}
+								</ul>
+								<div class="help">
+									<h3>What would help</h3>
+									<p>{card.help}</p>
+								</div>
+								<button type="button" class="btn btn-secondary turn" data-turn hidden>Back to the worry</button>
+							</div>
+						</article>
+					</li>
+				);
+			})
+		}
+	</ol>
+	<div class="controls" data-controls hidden>
+		<button type="button" class="btn btn-secondary step" data-step="-1" aria-label="Previous card"><span aria-hidden="true">←</span></button>
+		<p aria-live="polite"><span data-status></span><span class="sr-only" data-status-name></span></p>
+		<button type="button" class="btn btn-secondary step" data-step="1" aria-label="Next card"><span aria-hidden="true">→</span></button>
+	</div>
+</div>
+
+<section aria-labelledby="whole-deck">
+	<h2 id="whole-deck">The whole deck</h2>
+	<div class="suits">
+		{
+			groups.map((suit) => (
+				<div>
+					<h3>
+						<svg viewBox="0 0 16 16" aria-hidden="true"><path d={suit.shape} /></svg>
+						{suit.name}
+					</h3>
+					<ul>
+						{suit.cards.map((card) => (
+							<li>
+								<a href={`#${card.slug}`} data-pick>{card.name}</a>
+							</li>
+						))}
+					</ul>
+				</div>
+			))
+		}
+	</div>
+</section>
+
+<script>
+	const deck = document.querySelector<HTMLElement>('[data-deck]');
+	const cards = [...(deck?.querySelectorAll<HTMLElement>('[data-card]') ?? [])];
+	const status = deck?.querySelector<HTMLElement>('[data-status]');
+	const statusName = deck?.querySelector<HTMLElement>('[data-status-name]');
+	const controls = deck?.querySelector<HTMLElement>('[data-controls]');
+
+	if (deck && cards.length && status && statusName && controls) {
+		let current = -1;
+		const wrap = (i: number) => (i + cards.length) % cards.length;
+		const fromAddress = () => cards.findIndex((card) => card.id === location.hash.slice(1));
+
+		function turn(card: HTMLElement, over: boolean) {
+			card.classList.toggle('over', over);
+			card.querySelector<HTMLElement>('[data-front]')!.inert = over;
+			card.querySelector<HTMLElement>('[data-back]')!.inert = !over;
+		}
+
+		function deal(i: number) {
+			const next = wrap(i);
+			if (next === current) return;
+			current = next;
+			cards.forEach((card, n) => {
+				card.classList.toggle('top', n === current);
+				card.inert = n !== current;
+				turn(card, false);
+			});
+			status!.textContent = `${current + 1} of ${cards.length}`;
+			statusName!.textContent = `: ${cards[current].dataset.name}`;
+		}
+
+		/** Browsing replaces the address rather than filling the Back button's history. */
+		function step(by: number) {
+			deal(current + by);
+			history.replaceState(history.state, '', `#${cards[current].id}`);
+		}
+
+		deck.classList.add('stacked');
+		controls.hidden = false;
+		deck.querySelectorAll<HTMLElement>('[data-turn]').forEach((button) => (button.hidden = false));
+		deal(Math.max(0, fromAddress()));
+
+		deck.addEventListener('click', (event) => {
+			const target = event.target as HTMLElement;
+			const stepper = target.closest<HTMLElement>('[data-step]');
+			if (stepper) return step(Number(stepper.dataset.step));
+			if (target.closest('[data-turn]')) {
+				const card = cards[current];
+				const over = !card.classList.contains('over');
+				turn(card, over);
+				// Keep the keyboard and screen readers on the side now showing.
+				const place = over ? card.querySelector<HTMLElement>('[data-back] h3') : card.querySelector<HTMLElement>('article');
+				place?.focus({ preventScroll: true });
+				// A short phone screen may be scrolled past the top of the card.
+				if (card.getBoundingClientRect().top < 0) card.scrollIntoView({ block: 'start' });
+			}
+		});
+
+		deck.addEventListener('keydown', (event) => {
+			if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+			if (event.key === 'ArrowRight') step(1);
+			else if (event.key === 'ArrowLeft') step(-1);
+			else return;
+			event.preventDefault();
+			if (!controls.contains(document.activeElement)) cards[current].querySelector<HTMLElement>('article')?.focus({ preventScroll: true });
+		});
+
+		let start: Touch | undefined;
+		const stack = deck.querySelector<HTMLElement>('[data-cards]')!;
+		stack.addEventListener('touchstart', (event) => (start = event.touches.length === 1 ? event.touches[0] : undefined), { passive: true });
+		stack.addEventListener('touchend', (event) => {
+			const end = event.changedTouches[0];
+			if (!start || !end || window.getSelection()?.toString()) return;
+			const dx = end.clientX - start.clientX;
+			const dy = end.clientY - start.clientY;
+			start = undefined;
+			if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 2) step(dx < 0 ? 1 : -1);
+		});
+
+		function show(wanted: number) {
+			if (wanted < 0) return;
+			deal(wanted);
+			turn(cards[wanted], false);
+			cards[wanted].scrollIntoView({ block: 'start' });
+			cards[wanted].querySelector<HTMLElement>('article')?.focus({ preventScroll: true });
+		}
+		window.addEventListener('hashchange', () => show(fromAddress()));
+		// Picking the card already on top doesn't change the address.
+		document.querySelectorAll<HTMLAnchorElement>('[data-pick]').forEach((link) =>
+			link.addEventListener('click', (event) => {
+				if (link.hash !== location.hash) return;
+				event.preventDefault();
+				show(fromAddress());
+			}),
+		);
+	}
+</script>
+
+<style>
+	.deck {
+		max-width: 34rem;
+		margin: var(--space-gap-group) auto 0;
+	}
+	.cards-list {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr);
+		gap: var(--space-gap-group);
+		margin: 0;
+		padding: 0;
+		list-style: none;
+	}
+	.slot,
+	.playing-card {
+		min-width: 0;
+	}
+	.slot {
+		scroll-margin-top: 1rem;
+	}
+	.playing-card {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr);
+		height: 100%;
+	}
+	.playing-card:focus-visible {
+		border-radius: var(--radius-card);
+	}
+	.face {
+		display: flex;
+		flex-direction: column;
+		min-width: 0;
+		padding: clamp(1.25rem, 5vw, 2rem);
+		background: var(--color-surface-canvas);
+		border: 1px solid var(--color-line-subtle);
+		border-radius: var(--radius-card);
+	}
+	.corner {
+		display: flex;
+		align-items: center;
+		gap: 0.6rem;
+		margin: 0;
+		color: var(--color-ink-secondary);
+		font: 500 0.75rem/1.4 var(--font-mono);
+		letter-spacing: 0.08em;
+		text-transform: uppercase;
+	}
+	.corner svg,
+	.suits svg {
+		flex: none;
+		width: 1rem;
+		height: 1rem;
+		fill: var(--color-brand-accent);
+	}
+	.number {
+		margin-left: auto;
+		white-space: nowrap;
+	}
+	.picture {
+		/* Centered in whatever room the words leave, like a playing card. */
+		flex: 1 1 7rem;
+		width: 100%;
+		min-height: 5rem;
+		max-height: 11rem;
+		margin-block: auto;
+		padding-block: 1.25rem;
+		fill: none;
+		stroke: var(--color-brand-accent);
+		stroke-width: 1;
+		stroke-linecap: round;
+		stroke-linejoin: round;
+	}
+	.face h2 {
+		font-size: clamp(1.6rem, 6vw, 2.1rem);
+	}
+	.face h3 {
+		margin: 1.25rem 0 0.6rem;
+	}
+	.face h3:focus-visible {
+		outline-offset: 6px;
+	}
+	.face p,
+	.face li {
+		font-size: 1rem;
+		line-height: 1.55;
+	}
+	@media (max-width: 30rem) {
+		/* Tall, narrow cards swing further out, so tilt them less. */
+		.stacked .cards-list {
+			--tilt: 0.55;
+		}
+		.back p,
+		.back li {
+			font-size: 0.9375rem;
+			line-height: 1.5;
+		}
+	}
+	/* The front says one thing, so it can say it larger. */
+	.front p {
+		font-size: 1.125rem;
+	}
+	.face .corner {
+		font-size: 0.75rem;
+	}
+	.face ul {
+		display: grid;
+		gap: 0.8rem;
+		margin: 0;
+		padding-left: 1.1rem;
+	}
+	.face li::marker {
+		color: var(--color-brand-accent);
+	}
+	.source {
+		padding-block: 0.3rem;
+		color: var(--color-ink-muted);
+		font-size: 0.875rem;
+		line-height: 1.4;
+	}
+	.help {
+		margin-top: 1.25rem;
+		padding: 1rem 1.15rem;
+		background: var(--color-brand-accent-soft);
+		border-radius: var(--radius-control);
+	}
+	.help h3 {
+		margin-top: 0;
+	}
+	.help p {
+		margin: 0;
+	}
+	.turn {
+		align-self: flex-start;
+	}
+	.turn::after {
+		content: '↻';
+	}
+	.front > p:last-of-type {
+		margin-bottom: 1.5rem;
+	}
+	.help {
+		margin-bottom: auto;
+	}
+	.back .turn {
+		margin-top: 1.5rem;
+	}
+
+	/* Stacked: every card shares one cell, so the deck never changes height. */
+	.stacked {
+		position: relative;
+	}
+	.stacked .cards-list {
+		position: relative;
+		gap: 0;
+		touch-action: pan-y pinch-zoom;
+	}
+	/* The cards waiting underneath. */
+	.stacked .cards-list::before,
+	.stacked .cards-list::after {
+		content: '';
+		position: absolute;
+		inset: 0;
+		background: var(--color-surface-canvas);
+		border: 1px solid var(--color-line-subtle);
+		border-radius: var(--radius-card);
+	}
+	.stacked .cards-list::before {
+		transform: rotate(calc(1.6deg * var(--tilt, 1)));
+	}
+	.stacked .cards-list::after {
+		transform: rotate(calc(-1.1deg * var(--tilt, 1)));
+	}
+	.stacked .slot {
+		grid-area: 1 / 1;
+		z-index: 1;
+		visibility: hidden;
+		opacity: 0;
+		transform: translateX(calc(1.5rem * var(--tilt, 1))) rotate(calc(2deg * var(--tilt, 1)));
+	}
+	.stacked .playing-card {
+		perspective: 90rem;
+	}
+	.stacked .slot.top {
+		visibility: visible;
+		opacity: 1;
+		transform: none;
+		transition:
+			opacity var(--motion-duration-settle) var(--motion-ease-standard),
+			transform var(--motion-duration-settle) var(--motion-ease-standard);
+	}
+	.stacked .face {
+		grid-area: 1 / 1;
+		-webkit-backface-visibility: hidden;
+		backface-visibility: hidden;
+		transition: transform var(--motion-duration-settle) var(--motion-ease-standard);
+	}
+	.stacked .back,
+	.stacked .over .front {
+		transform: rotateY(180deg);
+	}
+	.stacked .over .front {
+		transform: rotateY(-180deg);
+	}
+	.stacked .over .back {
+		transform: none;
+	}
+	/* The site's reduced-motion rule shortens every transition, visibility
+	   included, and a card that is still hidden can't take focus. */
+	@media (prefers-reduced-motion: reduce) {
+		.stacked .slot,
+		.stacked .slot.top,
+		.stacked .slot :global(*) {
+			transition-property: none;
+		}
+	}
+	.controls {
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		gap: 1.25rem;
+		margin-top: 1.75rem;
+	}
+	.controls p {
+		min-width: 5.5rem;
+		margin: 0;
+		text-align: center;
+		color: var(--color-ink-secondary);
+		font: 500 0.875rem/1.4 var(--font-mono);
+	}
+	.controls[hidden],
+	.turn[hidden] {
+		display: none;
+	}
+	.step {
+		justify-content: center;
+		width: 3.25rem;
+		height: 3.25rem;
+		padding: 0;
+		border-color: var(--color-line-control);
+	}
+	.suits {
+		columns: 2 17rem;
+		column-gap: 3rem;
+		margin-top: 1.5rem;
+	}
+	.suits > div {
+		break-inside: avoid;
+		margin-bottom: 1.75rem;
+	}
+	.suits h3 {
+		display: flex;
+		align-items: center;
+		gap: 0.6rem;
+		margin-bottom: 0.25rem;
+	}
+	.suits ul {
+		margin: 0;
+		padding: 0;
+		list-style: none;
+	}
+	.suits a {
+		display: flex;
+		align-items: center;
+		min-height: var(--size-target-min);
+		color: var(--color-ink-secondary);
+	}
+	.suits a:hover {
+		color: var(--color-brand-accent-text);
+	}
+</style>

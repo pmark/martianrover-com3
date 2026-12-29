@@ -23,6 +23,7 @@ Append `#dawn`, `#day`, `#dusk` or `#night` to a detail page URL to freeze the s
 - `src/data/products.ts`: the apps and sites, used by the home page, app pages and release notes.
 - `src/data/ditches.ts`: the ditches in Rover Rescue. One entry names a ditch in the game, explains it on `/rover-rescue/` and fills in the contact form (`/contact/?ditch=<slug>`). A real rescue makes a good new ditch.
 - `src/lib/rover-rescue/`: the game. `sim.js` holds the driving rules and `scripts/check-rover.mjs` proves every ditch can be won. `game.js` draws it with three.js, which loads only when someone presses Play.
+- `src/data/ai-concerns.ts`: the cards on `/ai-concerns/`, a public statement about AI. The front of a card states the worry at full strength and the back adds facts without arguing it away. Every number needs a source link; when you recheck them, update `CHECKED`.
 - `src/content/releases/`: one Markdown file per release. Front matter: `title`, `date`, `product` (a slug from `products.ts`), optional `version`, `summary`, `status` (`done` or `working`), `draft`.
 - `src/components/Backdrop.astro`, `src/lib/sol-phase.ts`, the ground in `Footer.astro`: the Martian sky, stars and ground, ported from [mission-control-site](https://github.com/pmark/mission-control-site).
 
