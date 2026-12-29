@@ -51,8 +51,12 @@ export const concerns: Concern[] = [
 				source: { name: 'IEA', url: 'https://www.iea.org/reports/key-questions-on-energy-and-ai/executive-summary' },
 			},
 			{
-				text: 'Google measured a typical text prompt at 0.24 watt-hours, about nine seconds of television. That’s the company’s own figure, and heavier jobs such as long-running AI agents use far more.',
+				text: 'Google measured a typical text prompt at 0.24 watt-hours, about nine seconds of television. That’s the company’s own figure.',
 				source: { name: 'Google', url: 'https://arxiv.org/abs/2508.15734' },
+			},
+			{
+				text: 'Heavier jobs, such as AI agents that work for a long time, use much more, and they’re growing.',
+				source: { name: 'IEA', url: 'https://www.iea.org/news/data-centre-electricity-use-surged-in-2025-even-with-tightening-bottlenecks-driving-a-scramble-for-solutions' },
 			},
 		],
 		help: 'Ask for new data centers to bring new clean power with them and to publish what they use. Pick the smallest tool that does the job. A short script often beats a chatbot.',
@@ -195,18 +199,22 @@ export const concerns: Concern[] = [
 		icon: 'clipboard',
 		worry: [
 			{
-				text: 'Software already hands out tasks, tracks workers and rates them. An OECD survey of more than 6,000 firms in the US, Europe and Japan found it widely used in most of those countries. Managers themselves said it’s often unclear who answers for its decisions, and hard to follow how it reached them.',
+				text: 'Software already hands out tasks and tracks workers. An OECD survey of firms in the US, Europe and Japan found it widely used in most of those countries. In the US, it often rates workers too. Some managers said it’s unclear who answers for its decisions, and hard to follow how it reached them.',
 				source: { name: 'OECD', url: 'https://www.oecd.org/en/publications/how-widespread-is-algorithmic-management-in-workplaces_cda7a114-en/full-report.html' },
 			},
 		],
 		know: [
 			{
-				text: 'Rules can keep a person in charge. Under new EU law, only a human may suspend or end a gig worker’s account, and the worker can ask for an explanation and a review.',
+				text: 'Rules can keep a person in charge. A new EU law says only a human may suspend or end a gig worker’s account, and bars apps from using data about workers’ emotions or private conversations.',
 				source: { name: 'European Commission', url: 'https://commission.europa.eu/news-and-media/news/gig-economy-rights-platform-workers-reinforced-2026-12-02_en' },
 			},
 			{
-				text: 'The same law bars apps from using data about workers’ emotions, their private conversations or their interest in joining a union.',
-				source: { name: 'European Commission', url: 'https://commission.europa.eu/news-and-media/news/gig-economy-rights-platform-workers-reinforced-2026-12-02_en' },
+				text: 'A law on paper isn’t enough. Only four EU countries had fully adopted it by the December 2026 deadline.',
+				source: { name: 'EUobserver', url: 'https://euobserver.com/253585/only-four-eu-countries-meet-deadline-to-implement-law-protecting-delivery-drivers/' },
+			},
+			{
+				text: 'In the OECD survey, managers also felt these tools improved their decisions. Ask the workers too.',
+				source: { name: 'OECD', url: 'https://www.oecd.org/en/publications/how-widespread-is-algorithmic-management-in-workplaces_cda7a114-en/full-report.html' },
 			},
 		],
 		help: 'Ask your employer what’s measured, who sees it and who decides. If you manage people, tell them bad news yourself, and never let software fire anyone.',
@@ -483,8 +491,8 @@ export const concerns: Concern[] = [
 		icon: 'shield',
 		worry: [
 			{
-				text: 'A 2023 report found that 98% of deepfake videos online were pornographic, and that 99% of those showed women.',
-				source: { name: 'UN Women', url: 'https://www.unwomen.org/en/articles/explainer/when-justice-fails-why-women-cant-get-protection-from-ai-deepfake-abuse' },
+				text: 'A 2023 report by the company Security Hero found that 98% of deepfake videos online were pornographic, and that 99% of those showed women.',
+				source: { name: 'Cited by UN Women', url: 'https://www.unwomen.org/en/articles/explainer/when-justice-fails-why-women-cant-get-protection-from-ai-deepfake-abuse' },
 			},
 			{
 				text: 'In 11 countries, at least 1.2 million children said their pictures had been turned into sexual deepfakes in the past year. In some of those countries, that’s 1 child in 25. The picture is fake, but the abuse is real.',
@@ -537,18 +545,18 @@ export const concerns: Concern[] = [
 				source: { name: 'Cornell University', url: 'https://www.news.cornell.edu/stories/2025/12/ai-chatbots-can-effectively-sway-voters-either-direction' },
 			},
 			{
-				text: 'By September, US campaigns had run at least 164 ads made or altered with AI in the 2026 election cycle.',
+				text: 'By September, at least 164 US political ads in 2026 had been made or altered with AI.',
 				source: { name: 'NPR', url: 'https://www.npr.org/2026/09/16/nx-s1-5953990/ai-political-ads-2026-midterms' },
 			},
 		],
 		know: [
 			{
-				text: 'It worked for both candidates. What persuaded people best was piling up facts, true or not, so checking them matters.',
+				text: 'It worked for both candidates, though less for Trump, at about 1.5 points. People knew they were talking to an AI. What persuaded them best was piling up claims, so checking those claims matters.',
 				source: { name: 'Cornell University', url: 'https://www.news.cornell.edu/stories/2025/12/ai-chatbots-can-effectively-sway-voters-either-direction' },
 			},
 			{
-				text: 'As of September 2026, a New York University researcher said deceptive deepfakes hadn’t become a widespread problem in US campaigns. That could change.',
-				source: { name: 'NPR', url: 'https://www.npr.org/2026/09/16/nx-s1-5953990/ai-political-ads-2026-midterms' },
+				text: 'After the November 2026 election, a Democratic strategist told NPR that AI ads hadn’t been pivotal, and a Republican one said none were memorable. That could change.',
+				source: { name: 'NPR, via KUOW', url: 'https://www.kuow.org/npr-news/2026-11-27/ai-generated-political-ads-didnt-sway-voters-but-theyre-probably-not-going-anywhere' },
 			},
 			{
 				text: 'By August 2026, 29 states had laws in force on AI fakes in elections. Most ask for a label. Courts blocked two others.',
