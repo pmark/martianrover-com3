@@ -15,9 +15,11 @@ interface Props {
 	noindex?: boolean;
 	/** The studio homepage has its own panorama and section backgrounds. */
 	studio?: boolean;
+	/** Passed to BaseHead: marks the <title> with data-page-revision. */
+	titleRevision?: string;
 }
 
-const { title, description, article, image, noindex, studio = false } = Astro.props;
+const { title, description, article, image, noindex, studio = false, titleRevision } = Astro.props;
 ---
 
 <!doctype html>
@@ -36,7 +38,7 @@ const { title, description, article, image, noindex, studio = false } = Astro.pr
 				if (sky) for (const [name, value] of Object.entries(sky)) document.documentElement.style.setProperty(name, String(value));
 			} catch {}
 		</script>
-		<BaseHead title={title} description={description} article={article} image={image} noindex={noindex}>
+		<BaseHead title={title} description={description} article={article} image={image} noindex={noindex} titleRevision={titleRevision}>
 			<slot name="head" />
 		</BaseHead>
 	</head>

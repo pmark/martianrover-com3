@@ -36,6 +36,13 @@ for (const path of ['404.html', 'contact/thanks/index.html']) {
   assert(!/data-(?:token|event-endpoint)=/.test(html), `Analytics on noindex page: ${path}`);
 }
 const home = await read('index.html');
+// The home page title names the visitor's problem and carries the revision the host verifies.
+const homeTitle = home.match(/<title\b([^>]*)>([^<]*)<\/title>/);
+assert(homeTitle, 'Home page has no <title>');
+assert.equal(homeTitle[2], 'AI-Built App or Website Stuck? Get It Shipped · MartianRover', 'Home page title');
+assert(homeTitle[1].includes('data-page-revision="5cd1e021-9087-405d-be84-ea399aa995ce"'), 'Home title revision');
+assert.equal(home.match(/data-page-revision=/g).length, 1, 'One revision marker on the home page');
+assert(home.includes('property="og:title" content="AI-Built App or Website Stuck? Get It Shipped · MartianRover"'), 'Home og:title');
 const schemas = [...home.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)]
   .map((match) => JSON.parse(match[1]));
 const types = schemas.flatMap((schema) => schema['@graph'] ?? []).map((item) => item['@type']);
