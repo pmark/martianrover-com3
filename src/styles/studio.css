@@ -150,6 +150,7 @@
 .doors h3 { font-size: clamp(1.35rem, 1.8vw, 1.7rem); letter-spacing: -0.035em; }
 .doors p { color: var(--color-ink-secondary); margin-bottom: 0.75rem; }
 #rover-rescue .split { align-items: center; gap: clamp(2rem, 5vw, 5rem); }
+#rover-rescue .arcade { margin-top: var(--space-gap-group); }
 #rover-rescue .kicker { color: var(--color-brand-accent-text); }
 #rover-rescue img {
 	display: block;

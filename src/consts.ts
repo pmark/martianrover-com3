@@ -4,6 +4,7 @@ export const SITE_DESCRIPTION =
 	'AI software consulting for individuals and small teams building apps and websites with coding agents. Recover, ship and maintain your project with MartianRover.';
 export const FIELD_NOTES_URL = 'https://pmark.github.io/arcadia/';
 export const FIELD_NOTES_FEED = FIELD_NOTES_URL + 'feed.xml';
+export const ARCADE_URL = 'https://arcade.martianrover.com/';
 export const MISSION_CONTROL_URL = 'https://arcadiamissioncontrol.com';
 
 /*
