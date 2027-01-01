@@ -1,5 +1,5 @@
 ---
-import { FIELD_NOTES_URL, MISSION_CONTROL_URL, ORG_NAME } from '../consts';
+import { ARCADE_URL, FIELD_NOTES_URL, MISSION_CONTROL_URL, ORG_NAME } from '../consts';
 import ThemeSwitch from './ThemeSwitch.astro';
 const year = new Date().getFullYear();
 ---
@@ -20,6 +20,7 @@ const year = new Date().getFullYear();
 			<li><a href="/releases/">Releases</a></li>
 			<li><a href={FIELD_NOTES_URL}>Field Notes</a></li>
 			<li><a href={MISSION_CONTROL_URL}>Arcadia Mission Control</a></li>
+			<li><a href={ARCADE_URL}>Arcade</a></li>
 			<li><a href="/contact/">Contact form</a></li>
 			<li><a href="/ai-concerns/">AI concerns</a></li>
 			<li><a href="/privacy/">Privacy</a></li>

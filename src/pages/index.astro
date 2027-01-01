@@ -2,7 +2,7 @@
 import { getCollection } from 'astro:content';
 import AppFeature from '../components/AppFeature.astro';
 import ReleaseRoute from '../components/ReleaseRoute.astro';
-import { FIELD_NOTES_FEED, FIELD_NOTES_URL, LAUNCH_WEEK_PRICE, SITE_DESCRIPTION } from '../consts';
+import { ARCADE_URL, FIELD_NOTES_FEED, FIELD_NOTES_URL, LAUNCH_WEEK_PRICE, SITE_DESCRIPTION } from '../consts';
 import { products } from '../data/products';
 import { recentNotes } from '../lib/field-notes';
 import Base from '../layouts/Base.astro';
@@ -117,6 +117,7 @@ const fmt = new Intl.DateTimeFormat('en-US', { year: 'numeric', month: 'short', 
 						<a class="primary" href="/rover-rescue/#play">Play Rover Rescue <span aria-hidden="true">→</span></a>
 						<a class="secondary" href="/rover-rescue/#ditches">Which ditch are you in?</a>
 					</div>
+					<p class="arcade">Want something else to play? <a href={ARCADE_URL}>Martian Rover Arcade</a> has dozens of free games for your phone or computer, with nothing to install.</p>
 				</div>
 			</div>
 		</section>
